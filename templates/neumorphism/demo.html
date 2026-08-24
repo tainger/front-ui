@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AURA · 新拟物软UI 风格Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        :root {
+            --base: #E0E5EC;
+            --ink: #6C7A92;
+            --soft: #A3B1C6;
+            --accent: #6C5CE7;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: var(--base);
+            color: var(--ink);
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        /* 新拟物核心：双向阴影 */
+        .neu-raised {
+            background: var(--base);
+            border-radius: 20px;
+            box-shadow: -7px -7px 14px rgba(255,255,255,0.85), 7px 7px 14px rgba(163,177,198,0.5);
+            transition: box-shadow .25s, transform .25s;
+        }
+        .neu-raised:hover {
+            box-shadow: -9px -9px 18px rgba(255,255,255,0.95), 9px 9px 18px rgba(163,177,198,0.4);
+        }
+        .neu-inset {
+            background: var(--base);
+            border-radius: 20px;
+            box-shadow: inset -5px -5px 10px rgba(255,255,255,0.85), inset 5px 5px 10px rgba(163,177,198,0.5);
+        }
+        .neu-flat {
+            background: var(--base);
+            border-radius: 16px;
+            box-shadow: -5px -5px 10px rgba(255,255,255,0.75), 5px 5px 10px rgba(163,177,198,0.35);
+        }
+        /* 按钮 */
+        .neu-btn {
+            background: var(--base);
+            color: var(--ink);
+            border: none;
+            border-radius: 14px;
+            padding: 14px 28px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: -6px -6px 12px rgba(255,255,255,0.85), 6px 6px 12px rgba(163,177,198,0.45);
+            transition: all .15s;
+        }
+        .neu-btn:hover { box-shadow: -4px -4px 8px rgba(255,255,255,0.85), 4px 4px 8px rgba(163,177,198,0.45); }
+        .neu-btn:active {
+            box-shadow: inset -4px -4px 8px rgba(255,255,255,0.85), inset 4px 4px 8px rgba(163,177,198,0.45);
+        }
+        .neu-btn-primary {
+            color: var(--accent);
+        }
+        /* 旋钮 */
+        .dial {
+            width: 220px; height: 220px;
+            border-radius: 50%;
+            background: var(--base);
+            box-shadow: -10px -10px 22px rgba(255,255,255,0.9), 10px 10px 22px rgba(163,177,198,0.5), inset 0 0 0 1px rgba(255,255,255,0.4);
+            position: relative;
+            display: grid; place-items: center;
+        }
+        .dial-inner {
+            width: 150px; height: 150px;
+            border-radius: 50%;
+            background: var(--base);
+            box-shadow: inset -6px -6px 12px rgba(255,255,255,0.85), inset 6px 6px 12px rgba(163,177,198,0.5);
+            display: grid; place-items: center;
+        }
+        .dial-mark {
+            position: absolute; top: 18px; left: 50%;
+            width: 4px; height: 18px;
+            background: var(--accent);
+            border-radius: 2px;
+            transform: translateX(-50%) rotate(135deg);
+            transform-origin: 50% 92px;
+        }
+        /* Toggle 开关 */
+        .toggle {
+            width: 54px; height: 30px;
+            border-radius: 999px;
+            background: var(--base);
+            box-shadow: inset -3px -3px 6px rgba(255,255,255,0.85), inset 3px 3px 6px rgba(163,177,198,0.5);
+            position: relative;
+            cursor: pointer;
+            transition: all .25s;
+        }
+        .toggle.on { background: var(--accent); box-shadow: inset -3px -3px 6px rgba(255,255,255,0.3), inset 3px 3px 6px rgba(0,0,0,0.15); }
+        .toggle-knob {
+            position: absolute; top: 3px; left: 3px;
+            width: 24px; height: 24px; border-radius: 50%;
+            background: var(--base);
+            box-shadow: -2px -2px 4px rgba(255,255,255,0.85), 2px 2px 4px rgba(163,177,198,0.5);
+            transition: all .25s;
+        }
+        .toggle.on .toggle-knob { left: 27px; }
+        /* Slider */
+        .slider-track {
+            height: 12px; border-radius: 999px;
+            background: var(--base);
+            box-shadow: inset -2px -2px 5px rgba(255,255,255,0.85), inset 2px 2px 5px rgba(163,177,198,0.5);
+            position: relative;
+        }
+        .slider-fill {
+            position: absolute; left: 0; top: 0; bottom: 0;
+            width: 65%; border-radius: 999px;
+            background: linear-gradient(90deg, var(--accent), #a29bfe);
+        }
+        .slider-thumb {
+            position: absolute; top: 50%; left: 65%;
+            width: 22px; height: 22px; border-radius: 50%;
+            background: var(--base);
+            box-shadow: -3px -3px 6px rgba(255,255,255,0.9), 3px 3px 6px rgba(163,177,198,0.5);
+            transform: translate(-50%,-50%);
+        }
+        .icon-box {
+            width: 56px; height: 56px; border-radius: 16px;
+            background: var(--base);
+            display: grid; place-items: center;
+            color: var(--accent);
+            font-size: 22px;
+            box-shadow: -5px -5px 10px rgba(255,255,255,0.85), 5px 5px 10px rgba(163,177,198,0.45);
+        }
+        .stat-num { font-weight: 700; color: var(--accent); }
+        .nav-soft {
+            background: var(--base);
+            box-shadow: 0 6px 14px rgba(163,177,198,0.35);
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== 1. Nav ===== -->
+<header class="nav-soft sticky top-0 z-50">
+    <nav class="max-w-[1180px] mx-auto px-8 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3 font-bold text-lg" style="color:var(--ink)">
+            <div class="icon-box" style="width:40px;height:40px;font-size:18px;"><i class="fa-solid fa-house-signal"></i></div>
+            AURA
+        </div>
+        <div class="hidden md:flex items-center gap-8 text-sm font-medium" style="color:var(--soft)">
+            <a href="#features" class="hover:text-[var(--accent)]">功能</a>
+            <a href="#panel" class="hover:text-[var(--accent)]">控制台</a>
+            <a href="#stats" class="hover:text-[var(--accent)]">能耗</a>
+        </div>
+        <div class="neu-flat" style="border-radius:999px;padding:6px 10px;display:flex;align-items:center;gap:10px;">
+            <div class="icon-box" style="width:32px;height:32px;border-radius:50%;font-size:14px;"><i class="fa-regular fa-user"></i></div>
+            <span class="text-sm font-medium pr-2" style="color:var(--ink)">林深</span>
+        </div>
+    </nav>
+</header>
+
+<main>
+<!-- ===== 2. Hero ===== -->
+<section class="py-20">
+    <div class="max-w-[1180px] mx-auto px-8 grid md:grid-cols-2 gap-16 items-center">
+        <div>
+            <div class="neu-flat inline-flex items-center gap-2 px-4 py-1.5 mb-6 text-xs font-semibold" style="color:var(--accent)">
+                <span class="w-2 h-2 rounded-full" style="background:var(--accent)"></span> v3.0 · 已接入 12 个设备
+            </div>
+            <h1 class="text-5xl md:text-6xl font-bold mb-6 leading-[1.1]" style="color:var(--ink); letter-spacing:-0.02em;">
+                让家<span style="color:var(--accent)">听懂</span>你
+            </h1>
+            <p class="text-lg mb-8 leading-relaxed max-w-md" style="color:var(--soft)">
+                AURA 把灯光、温度、音乐、窗帘汇聚到一个柔软的控制台。一个旋钮，调出整个家的氛围。
+            </p>
+            <div class="flex flex-wrap gap-4">
+                <button class="neu-btn neu-btn-primary"><i class="fa-solid fa-download mr-2"></i> 下载 App</button>
+                <button class="neu-btn"><i class="fa-regular fa-circle-play mr-2"></i> 看演示</button>
+            </div>
+        </div>
+        <div class="flex justify-center">
+            <div class="dial">
+                <div class="dial-mark"></div>
+                <div class="dial-inner">
+                    <div class="text-center">
+                        <div class="text-xs font-semibold mb-1" style="color:var(--soft)">客厅 · 暖光</div>
+                        <div class="text-4xl font-bold" style="color:var(--accent)">68<span class="text-lg">%</span></div>
+                        <div class="text-xs" style="color:var(--soft)">亮度</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 3. Features ===== -->
+<section id="features" class="py-16">
+    <div class="max-w-[1180px] mx-auto px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold mb-2" style="color:var(--ink)">柔软的能力</h2>
+            <p style="color:var(--soft)">每一项功能都触手可及</p>
+        </div>
+        <div class="grid md:grid-cols-4 gap-6">
+            <div class="neu-raised p-7">
+                <div class="icon-box mb-5"><i class="fa-solid fa-lightbulb"></i></div>
+                <h3 class="font-bold text-lg mb-2" style="color:var(--ink)">场景光</h3>
+                <p class="text-sm leading-relaxed" style="color:var(--soft)">一键切换阅读、观影、晚餐、入睡四种光</p>
+            </div>
+            <div class="neu-raised p-7">
+                <div class="icon-box mb-5"><i class="fa-solid fa-temperature-half"></i></div>
+                <h3 class="font-bold text-lg mb-2" style="color:var(--ink)">温控</h3>
+                <p class="text-sm leading-relaxed" style="color:var(--soft)">学习你的偏好，提前调到舒适温度</p>
+            </div>
+            <div class="neu-raised p-7">
+                <div class="icon-box mb-5"><i class="fa-solid fa-music"></i></div>
+                <h3 class="font-bold text-lg mb-2" style="color:var(--ink)">氛围音</h3>
+                <p class="text-sm leading-relaxed" style="color:var(--soft)">随场景自动播放白噪、爵士、雨声</p>
+            </div>
+            <div class="neu-raised p-7">
+                <div class="icon-box mb-5"><i class="fa-solid fa-shield-halved"></i></div>
+                <h3 class="font-bold text-lg mb-2" style="color:var(--ink)">离家模式</h3>
+                <p class="text-sm leading-relaxed" style="color:var(--soft)">关灯断电锁门，一键搞定</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 4. Control Panel ===== -->
+<section id="panel" class="py-16">
+    <div class="max-w-[1180px] mx-auto px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold mb-2" style="color:var(--ink)">客厅 · 控制台</h2>
+            <p style="color:var(--soft)">真实的拟物控件预览</p>
+        </div>
+        <div class="neu-raised p-8 grid md:grid-cols-3 gap-8">
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="icon-box"><i class="fa-solid fa-lightbulb"></i></div>
+                        <div>
+                            <div class="font-semibold" style="color:var(--ink)">主灯</div>
+                            <div class="text-xs" style="color:var(--soft)">暖光 2700K</div>
+                        </div>
+                    </div>
+                    <div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
+                </div>
+                <div class="text-xs mb-2" style="color:var(--soft)">亮度</div>
+                <div class="slider-track"><div class="slider-fill"></div><div class="slider-thumb"></div></div>
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="icon-box"><i class="fa-solid fa-blinds"></i></div>
+                        <div>
+                            <div class="font-semibold" style="color:var(--ink)">窗帘</div>
+                            <div class="text-xs" style="color:var(--soft)">南窗</div>
+                        </div>
+                    </div>
+                    <div class="toggle" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
+                </div>
+                <div class="text-xs mb-2" style="color:var(--soft)">开启度</div>
+                <div class="slider-track"><div class="slider-fill" style="width:35%"></div><div class="slider-thumb" style="left:35%"></div></div>
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="icon-box"><i class="fa-solid fa-fan"></i></div>
+                        <div>
+                            <div class="font-semibold" style="color:var(--ink)">空调</div>
+                            <div class="text-xs" style="color:var(--soft)">制冷 24°C</div>
+                        </div>
+                    </div>
+                    <div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
+                </div>
+                <div class="text-xs mb-2" style="color:var(--soft)">风速</div>
+                <div class="slider-track"><div class="slider-fill" style="width:50%"></div><div class="slider-thumb" style="left:50%"></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 5. Stats ===== -->
+<section id="stats" class="py-16">
+    <div class="max-w-[1180px] mx-auto px-8 grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div class="neu-raised p-7 text-center">
+            <div class="stat-num text-4xl mb-2">42<span class="text-lg">%</span></div>
+            <div class="text-sm" style="color:var(--soft)">本月省电</div>
+        </div>
+        <div class="neu-raised p-7 text-center">
+            <div class="stat-num text-4xl mb-2">12</div>
+            <div class="text-sm" style="color:var(--soft)">接入设备</div>
+        </div>
+        <div class="neu-raised p-7 text-center">
+            <div class="stat-num text-4xl mb-2">8.4<span class="text-lg">h</span></div>
+            <div class="text-sm" style="color:var(--soft)">日均自动执行</div>
+        </div>
+        <div class="neu-raised p-7 text-center">
+            <div class="stat-num text-4xl mb-2">99<span class="text-lg">%</span></div>
+            <div class="text-sm" style="color:var(--soft)">本地优先</div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 6. CTA ===== -->
+<section class="py-16">
+    <div class="max-w-[1180px] mx-auto px-8">
+        <div class="neu-raised p-10 md:p-14 text-center">
+            <h2 class="text-4xl font-bold mb-4" style="color:var(--ink)">把家的控制权<br/>握回自己手里</h2>
+            <p class="mb-8" style="color:var(--soft)">前 1000 名用户永久免费</p>
+            <div class="flex flex-wrap gap-4 justify-center">
+                <button class="neu-btn neu-btn-primary !px-8 !py-4"><i class="fa-solid fa-arrow-right mr-2"></i> 立即接入</button>
+                <input class="neu-inset px-5 py-4 text-sm" placeholder="your@email.com" style="color:var(--ink); min-width:240px; border:none; outline:none"/>
+            </div>
+        </div>
+    </div>
+</section>
+</main>
+
+<!-- ===== Footer ===== -->
+<footer class="py-10">
+    <div class="max-w-[1180px] mx-auto px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm" style="color:var(--soft)">
+        <div class="font-bold" style="color:var(--ink)">AURA</div>
+        <div>© 2026 AURA · 本地优先 · 隐私守护</div>
+        <div class="flex gap-5"><a href="#"><i class="fa-brands fa-github"></i></a><a href="#"><i class="fa-brands fa-twitter"></i></a></div>
+    </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BLOBBY · 3D黏土立体风 Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        :root {
+            --base: #F5F7FA;
+            --purple: #6C5CE7;
+            --coral: #FF7675;
+            --yellow: #FDCB6E;
+            --mint: #00B894;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: var(--base);
+            color: #2D3436;
+            font-family: 'Nunito', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+        .display { font-weight: 900; letter-spacing: -0.02em; }
+        /* 黏土三层阴影（核心） */
+        .clay {
+            background: #fff;
+            border-radius: 28px;
+            box-shadow:
+                inset 0 -6px 10px rgba(255,255,255,0.9),
+                inset 0 6px 10px rgba(0,0,0,0.04),
+                0 14px 28px rgba(108,92,231,0.18),
+                0 4px 8px rgba(0,0,0,0.05);
+            transition: transform .25s, box-shadow .25s;
+        }
+        .clay:hover {
+            transform: translateY(-6px);
+            box-shadow:
+                inset 0 -6px 10px rgba(255,255,255,0.9),
+                inset 0 6px 10px rgba(0,0,0,0.04),
+                0 22px 40px rgba(108,92,231,0.28),
+                0 6px 12px rgba(0,0,0,0.08);
+        }
+        .clay-purple { background: #F3F0FF; }
+        .clay-coral { background: #FFF0F0; }
+        .clay-yellow { background: #FFF8E8; }
+        .clay-mint { background: #E8F8F1; }
+        /* 药丸按钮 */
+        .btn-clay {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 16px 32px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #7E6FF0, var(--purple));
+            color: #fff;
+            font-weight: 800;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            box-shadow:
+                inset 0 -4px 8px rgba(0,0,0,0.18),
+                inset 0 3px 6px rgba(255,255,255,0.35),
+                0 12px 24px rgba(108,92,231,0.4);
+            transition: all .15s;
+        }
+        .btn-clay:hover { transform: translateY(-3px); box-shadow: inset 0 -4px 8px rgba(0,0,0,0.2), inset 0 3px 6px rgba(255,255,255,0.4), 0 16px 30px rgba(108,92,231,0.5); }
+        .btn-clay:active { transform: translateY(0); box-shadow: inset 0 -2px 6px rgba(0,0,0,0.2), inset 0 2px 4px rgba(255,255,255,0.3), 0 4px 8px rgba(108,92,231,0.3); }
+        .btn-clay-coral { background: linear-gradient(180deg, #FF8E8D, var(--coral)); box-shadow: inset 0 -4px 8px rgba(0,0,0,0.18), inset 0 3px 6px rgba(255,255,255,0.35), 0 12px 24px rgba(255,118,117,0.4); }
+        .btn-clay-coral:hover { box-shadow: inset 0 -4px 8px rgba(0,0,0,0.2), inset 0 3px 6px rgba(255,255,255,0.4), 0 16px 30px rgba(255,118,117,0.5); }
+        /* 图标盒 */
+        .clay-icon {
+            width: 64px; height: 64px;
+            border-radius: 20px;
+            display: grid; place-items: center;
+            font-size: 28px;
+            background: #fff;
+            box-shadow:
+                inset 0 -4px 8px rgba(255,255,255,0.9),
+                inset 0 4px 8px rgba(0,0,0,0.05),
+                0 8px 16px rgba(108,92,231,0.2);
+        }
+        .clay-icon.purple { color: var(--purple); background: #F3F0FF; }
+        .clay-icon.coral { color: var(--coral); background: #FFF0F0; }
+        .clay-icon.yellow { color: #E89B0F; background: #FFF8E8; }
+        .clay-icon.mint { color: var(--mint); background: #E8F8F1; }
+        /* 漂浮装饰 */
+        .float { animation: floaty 3.5s ease-in-out infinite alternate; }
+        @keyframes floaty { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-16px) rotate(3deg); } }
+        .float-2 { animation-delay: -1.5s; }
+        .float-3 { animation-delay: -0.7s; }
+        .nav-clay {
+            background: rgba(245,247,250,0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 0 0 28px 28px;
+            box-shadow: 0 8px 20px rgba(108,92,231,0.12);
+        }
+        .blob-deco {
+            position: absolute; border-radius: 50%;
+            box-shadow: inset 0 -8px 14px rgba(255,255,255,0.7), inset 0 8px 14px rgba(0,0,0,0.05), 0 14px 28px rgba(108,92,231,0.25);
+        }
+        .step-pill {
+            background: #fff; border-radius: 999px;
+            padding: 10px 20px; font-weight: 800; font-size: 18px;
+            color: var(--purple);
+            box-shadow: inset 0 -3px 6px rgba(255,255,255,0.9), inset 0 3px 6px rgba(0,0,0,0.04), 0 8px 16px rgba(108,92,231,0.2);
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== 1. Nav ===== -->
+<header class="nav-clay sticky top-0 z-50">
+    <nav class="max-w-[1180px] mx-auto px-8 py-4 flex items-center justify-between">
+        <a href="#" class="display text-2xl flex items-center gap-2">
+            <span class="clay-icon purple" style="width:40px;height:40px;font-size:20px;border-radius:14px;">🫧</span>
+            BLOBBY
+        </a>
+        <div class="hidden md:flex items-center gap-7 font-bold text-sm" style="color:#636E72">
+            <a href="#features">功能</a>
+            <a href="#how">怎么玩</a>
+            <a href="#app">App</a>
+        </div>
+        <a href="#join" class="btn-clay !py-2.5 !px-5 !text-sm">来玩 🎈</a>
+    </nav>
+</header>
+
+<main>
+<!-- ===== 2. Hero ===== -->
+<section class="py-20 relative overflow-hidden">
+    <div class="blob-deco float" style="width:80px;height:80px;background:#F3F0FF;top:40px;left:5%"></div>
+    <div class="blob-deco float float-2" style="width:50px;height:50px;background:#FFF0F0;top:120px;right:8%"></div>
+    <div class="blob-deco float float-3" style="width:36px;height:36px;background:#FFF8E8;bottom:60px;left:12%"></div>
+    <div class="max-w-[1180px] mx-auto px-8 grid md:grid-cols-2 gap-12 items-center relative">
+        <div>
+            <div class="clay clay-purple inline-flex items-center gap-2 px-5 py-2 mb-6 font-bold text-sm" style="color:var(--purple)">
+                🎉 2.0 上线 · 表情贴纸已破 1 万个
+            </div>
+            <h1 class="display text-6xl md:text-7xl mb-6 leading-[1.05]">
+                聊天太无聊？<br/>
+                <span style="color:var(--purple)">甩个表情</span><br/>
+                砸过去 <span style="color:var(--coral)">🫧</span>
+            </h1>
+            <p class="text-lg mb-8 leading-relaxed font-semibold" style="color:#636E72">
+                BLOBBY 是一个让聊天变得软乎乎、黏糊糊的贴纸社交 App。把表情做成 3D 软糖，扔进对话，砸到屏幕，bloop bloop。
+            </p>
+            <div class="flex flex-wrap gap-4 items-center">
+                <a href="#join" class="btn-clay"><i class="fa-brands fa-apple"></i> App Store</a>
+                <a href="#join" class="btn-clay btn-clay-coral"><i class="fa-brands fa-google-play"></i> Google Play</a>
+            </div>
+            <div class="flex items-center gap-3 mt-6 font-bold text-sm" style="color:#636E72">
+                <div class="flex -space-x-2">
+                    <span class="clay-icon purple" style="width:34px;height:34px;border-radius:50%;font-size:16px">🐼</span>
+                    <span class="clay-icon coral" style="width:34px;height:34px;border-radius:50%;font-size:16px">🦊</span>
+                    <span class="clay-icon yellow" style="width:34px;height:34px;border-radius:50%;font-size:16px">🐸</span>
+                </div>
+                <span>52 万人每天在 bloop</span>
+            </div>
+        </div>
+        <div class="relative flex justify-center">
+            <div class="clay float" style="padding:24px;max-width:340px">
+                <img src="https://picsum.photos/seed/blobby-chat/500/360" class="w-full rounded-2xl mb-4" style="border-radius:20px" alt=""/>
+                <div class="flex items-center gap-3">
+                    <span class="clay-icon coral" style="width:44px;height:44px;border-radius:50%">🐰</span>
+                    <div class="clay clay-coral px-4 py-3 rounded-3xl flex-1">
+                        <div class="font-bold text-sm" style="color:var(--coral)">小兔 → 你</div>
+                        <div class="font-bold">bloop! 接住这个软糖 💜</div>
+                    </div>
+                </div>
+            </div>
+            <div class="blob-deco float float-2" style="width:60px;height:60px;background:#F3F0FF;top:-10px;right:20px"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 3. Features ===== -->
+<section id="features" class="py-20">
+    <div class="max-w-[1180px] mx-auto px-8">
+        <div class="text-center mb-14">
+            <h2 class="display text-5xl mb-3">为什么<span style="color:var(--purple)">软</span></h2>
+            <p class="font-bold" style="color:#636E72">四个让你 bloop 起来的理由</p>
+        </div>
+        <div class="grid md:grid-cols-4 gap-7">
+            <div class="clay clay-purple p-8 text-center">
+                <div class="clay-icon purple mx-auto mb-5">🫧</div>
+                <h3 class="display text-xl mb-2">3D 软糖表情</h3>
+                <p class="text-sm font-semibold leading-relaxed" style="color:#636E72">每个表情都是 3D 渲染的软糖，会弹、会晃、会砸到屏幕。</p>
+            </div>
+            <div class="clay clay-coral p-8 text-center">
+                <div class="clay-icon coral mx-auto mb-5">🎨</div>
+                <h3 class="display text-xl mb-2">捏自己的表情</h3>
+                <p class="text-sm font-semibold leading-relaxed" style="color:#636E72">像捏黏土一样捏表情，调色、加眼、加嘴，独一无二的你的表情。</p>
+            </div>
+            <div class="clay clay-yellow p-8 text-center">
+                <div class="clay-icon yellow mx-auto mb-5">💥</div>
+                <h3 class="display text-xl mb-2">砸屏特效</h3>
+                <p class="text-sm font-semibold leading-relaxed" style="color:#636E72">扔出去的表情会真的砸到对方屏幕上，震动 + 音效 + 弹跳。</p>
+            </div>
+            <div class="clay clay-mint p-8 text-center">
+                <div class="clay-icon mint mx-auto mb-5">🎁</div>
+                <h3 class="display text-xl mb-2">每日新糖</h3>
+                <p class="text-sm font-semibold leading-relaxed" style="color:#636E72">每天掉落一颗限定软糖，收集你的糖罐子。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 4. How it works ===== -->
+<section id="how" class="py-20">
+    <div class="max-w-[1000px] mx-auto px-8">
+        <div class="text-center mb-14">
+            <h2 class="display text-5xl mb-3">三步<span style="color:var(--coral)">bloop</span></h2>
+        </div>
+        <div class="grid md:grid-cols-3 gap-8 items-start text-center">
+            <div>
+                <div class="step-pill mb-5">01</div>
+                <div class="clay-icon purple mx-auto mb-4" style="width:80px;height:80px;border-radius:28px;font-size:36px">🫳</div>
+                <h3 class="display text-xl mb-2">捏一颗</h3>
+                <p class="text-sm font-semibold" style="color:#636E72">从糖罐挑一颗，或自己捏一颗新的。</p>
+            </div>
+            <div>
+                <div class="step-pill mb-5" style="color:var(--coral)">02</div>
+                <div class="clay-icon coral mx-auto mb-4" style="width:80px;height:80px;border-radius:28px;font-size:36px">🤞</div>
+                <h3 class="display text-xl mb-2">瞄准扔出</h3>
+                <p class="text-sm font-semibold" style="color:#636E72">选中对话框，往对方头像方向甩出去。</p>
+            </div>
+            <div>
+                <div class="step-pill mb-5" style="color:#E89B0F">03</div>
+                <div class="clay-icon yellow mx-auto mb-4" style="width:80px;height:80px;border-radius:28px;font-size:36px">💥</div>
+                <h3 class="display text-xl mb-2">bloop 一声</h3>
+                <p class="text-sm font-semibold" style="color:#636E72">对方屏幕弹一下，软糖落地，bloop。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 5. App Showcase ===== -->
+<section id="app" class="py-20">
+    <div class="max-w-[1000px] mx-auto px-8 grid md:grid-cols-2 gap-12 items-center">
+        <div class="relative flex justify-center">
+            <div class="clay float" style="padding:16px;width:260px;border-radius:40px">
+                <img src="https://picsum.photos/seed/blobby-app/400/720" class="w-full" style="border-radius:28px" alt=""/>
+            </div>
+            <div class="blob-deco float float-2" style="width:50px;height:50px;background:#FFF0F0;top:60px;right:0"></div>
+        </div>
+        <div>
+            <div class="step-pill mb-4" style="color:var(--mint)">THE APP</div>
+            <h2 class="display text-4xl mb-5 leading-tight">把聊天<br/>变成<span style="color:var(--purple)">软糖罐</span></h2>
+            <p class="font-semibold mb-6 leading-relaxed" style="color:#636E72">
+                下载 BLOBBY，把它设成你的默认表情键盘。在任何 App 里——微信、iMessage、Slack——都能扔糖。
+            </p>
+            <ul class="space-y-3 mb-8 font-bold" style="color:#2D3436">
+                <li class="flex items-center gap-3"><span class="clay-icon purple" style="width:36px;height:36px;border-radius:12px;font-size:16px">✓</span> iOS / Android 双端</li>
+                <li class="flex items-center gap-3"><span class="clay-icon coral" style="width:36px;height:36px;border-radius:12px;font-size:16px">✓</span> 自定义键盘，全局可用</li>
+                <li class="flex items-center gap-3"><span class="clay-icon yellow" style="width:36px;height:36px;border-radius:12px;font-size:16px">✓</span> 完全免费，无内购广告</li>
+            </ul>
+            <a href="#join" class="btn-clay">下载 BLOBBY 🎈</a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 6. CTA ===== -->
+<section id="join" class="py-20">
+    <div class="max-w-[1000px] mx-auto px-8">
+        <div class="clay clay-purple p-10 md:p-14 text-center relative overflow-hidden">
+            <div class="blob-deco float" style="width:60px;height:60px;background:#FFF0F0;top:20px;left:20px"></div>
+            <div class="blob-deco float float-2" style="width:40px;height:40px;background:#FFF8E8;bottom:20px;right:30px"></div>
+            <div class="relative">
+                <h2 class="display text-5xl md:text-6xl mb-4 leading-tight">来吧，<br/><span style="color:var(--purple)">bloop</span> 起来。</h2>
+                <p class="font-bold mb-8" style="color:#636E72">免费下载，永远没有内购广告。</p>
+                <div class="flex flex-wrap gap-4 justify-center">
+                    <a href="#" class="btn-clay"><i class="fa-brands fa-apple"></i> App Store</a>
+                    <a href="#" class="btn-clay btn-clay-coral"><i class="fa-brands fa-google-play"></i> Google Play</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</main>
+
+<!-- ===== Footer ===== -->
+<footer class="py-10">
+    <div class="max-w-[1180px] mx-auto px-8 flex flex-col md:flex-row items-center justify-between gap-4 font-bold" style="color:#636E72">
+        <div class="display text-xl flex items-center gap-2" style="color:#2D3436">
+            <span class="clay-icon purple" style="width:32px;height:32px;border-radius:12px;font-size:16px">🫧</span> BLOBBY
+        </div>
+        <div class="text-sm">© 2026 · bloop bloop · 软糖无限</div>
+        <div class="flex gap-5">
+            <a href="#" class="hover:text-[var(--purple)]"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" class="hover:text-[var(--purple)]"><i class="fa-brands fa-tiktok"></i></a>
+            <a href="#" class="hover:text-[var(--purple)]"><i class="fa-brands fa-x-twitter"></i></a>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

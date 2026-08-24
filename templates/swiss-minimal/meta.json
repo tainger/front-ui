@@ -1,0 +1,13 @@
+{
+  "id": "swiss-minimal",
+  "name": "极简黑白瑞士风",
+  "category": "设计建筑",
+  "tags": ["网格排版", "大号无衬线", "黑白", "红色强调", "瑞士国际主义"],
+  "complexity": "入门",
+  "colorPalette": ["#000000", "#FFFFFF", "#FF0000", "#F5F5F5"],
+  "description": "纯黑白 + 红色强调 + 严格网格 + 大号紧凑无衬线，瑞士国际主义排版风格，适合建筑、设计、画廊、专业服务。",
+  "demoUrl": "/templates/swiss-minimal/demo.html",
+  "screenshot": "https://picsum.photos/seed/swiss-bw/600/360",
+  "version": "1.0.0",
+  "updated": "2026-08-24"
+}

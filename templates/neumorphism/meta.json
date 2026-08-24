@@ -1,0 +1,13 @@
+{
+  "id": "neumorphism",
+  "name": "新拟物软UI风格",
+  "category": "工具仪表盘",
+  "tags": ["软UI", "凹凸阴影", "单色", "柔和", "浅色"],
+  "complexity": "中级",
+  "colorPalette": ["#E0E5EC", "#FFFFFF", "#A3B1C6", "#6C7A92"],
+  "description": "浅灰单色背景 + 双向阴影凹凸效果，控件像从表面挤出/凹陷，适合仪表盘、控制台、效率工具、设置面板。",
+  "demoUrl": "/templates/neumorphism/demo.html",
+  "screenshot": "https://picsum.photos/seed/neu-soft/600/360",
+  "version": "1.0.0",
+  "updated": "2026-08-24"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "claymorphism",
+  "name": "3D黏土立体风",
+  "category": "社交娱乐",
+  "tags": ["3D立体", "圆润", "高光阴影", "鲜艳柔和", "药丸形"],
+  "complexity": "中级",
+  "colorPalette": ["#F5F7FA", "#6C5CE7", "#FF7675", "#FDCB6E", "#00B894"],
+  "description": "柔和粉彩底 + 3D 圆润立体控件（顶部高光 + 底部柔阴影）+ 鲜艳柔和配色，适合社交、游戏、趣味消费品。",
+  "demoUrl": "/templates/claymorphism/demo.html",
+  "screenshot": "https://picsum.photos/seed/clay-3d/600/360",
+  "version": "1.0.0",
+  "updated": "2026-08-24"
+}

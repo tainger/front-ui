@@ -1,0 +1,13 @@
+{
+  "id": "vaporwave",
+  "name": "复古蒸汽波风格",
+  "category": "潮流文化",
+  "tags": ["霓虹", "网格地平线", "故障艺术", "80s复古", "粉紫渐变"],
+  "complexity": "中级",
+  "colorPalette": ["#FF71CE", "#01CDFE", "#B967FF", "#05FFA1", "#1A0033"],
+  "description": "粉紫青霓虹 + 透视网格地平线 + 故障字效，80s 复古未来主义，适合音乐厂牌、潮牌、亚文化社群、艺术项目。",
+  "demoUrl": "/templates/vaporwave/demo.html",
+  "screenshot": "https://picsum.photos/seed/vapor-neon/600/360",
+  "version": "1.0.0",
+  "updated": "2026-08-24"
+}

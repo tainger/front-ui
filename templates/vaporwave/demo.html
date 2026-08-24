@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NEON DREAMS · 复古蒸汽波风格 Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;700&family=Noto+Sans+JP:wght@700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        :root {
+            --bg: #1A0033;
+            --pink: #FF71CE;
+            --cyan: #01CDFE;
+            --purple: #B967FF;
+            --green: #05FFA1;
+            --yellow: #FFD700;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+        .display { font-family: 'Orbitron', sans-serif; letter-spacing: 0.04em; }
+        .jp { font-family: 'Noto Sans JP', sans-serif; }
+        .neon-pink { color: var(--pink); text-shadow: 0 0 10px var(--pink), 0 0 20px var(--pink), 0 0 40px rgba(255,113,206,0.5); }
+        .neon-cyan { color: var(--cyan); text-shadow: 0 0 10px var(--cyan), 0 0 20px var(--cyan), 0 0 40px rgba(1,205,254,0.5); }
+        .gradient-text {
+            background: linear-gradient(90deg, var(--pink), var(--purple), var(--cyan));
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        /* 故障字效 */
+        .glitch {
+            position: relative;
+            text-shadow: 0 0 20px rgba(255,113,206,0.6);
+        }
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute; top: 0; left: 0; width: 100%;
+            background: var(--bg);
+        }
+        .glitch::before { color: var(--cyan); animation: glitch1 3s infinite linear alternate-reverse; }
+        .glitch::after { color: var(--pink); animation: glitch2 2.5s infinite linear alternate-reverse; }
+        @keyframes glitch1 { 0%,92%,100%{transform:none;clip-path:inset(0)} 93%{transform:translate(-3px,1px);clip-path:inset(20% 0 60% 0)} 96%{transform:translate(3px,-1px);clip-path:inset(60% 0 20% 0)} }
+        @keyframes glitch2 { 0%,92%,100%{transform:none} 94%{transform:translate(2px,-2px)} 97%{transform:translate(-2px,2px)} }
+        /* 透视网格地平线 */
+        .grid-floor {
+            position: absolute; bottom: 0; left: 0; right: 0; height: 50vh;
+            background-image:
+                linear-gradient(rgba(255,113,206,0.6) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(1,205,254,0.5) 1px, transparent 1px);
+            background-size: 40px 40px;
+            transform: perspective(400px) rotateX(60deg);
+            transform-origin: bottom;
+            mask-image: linear-gradient(180deg, transparent, #000 40%);
+            -webkit-mask-image: linear-gradient(180deg, transparent, #000 40%);
+            animation: gridmove 4s linear infinite;
+        }
+        @keyframes gridmove { from { background-position: 0 0; } to { background-position: 0 40px; } }
+        /* 太阳 */
+        .sun {
+            position: absolute; bottom: 45vh; left: 50%; transform: translateX(-50%);
+            width: 360px; height: 180px; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+            background: linear-gradient(180deg, var(--yellow) 0%, #FF9A56 40%, var(--pink) 80%, var(--purple) 100%);
+            overflow: hidden;
+        }
+        .sun::after {
+            content: ''; position: absolute; inset: 0;
+            background: repeating-linear-gradient(180deg, transparent 0 14px, var(--bg) 14px 20px);
+            mask-image: linear-gradient(180deg, transparent 40%, #000 50%);
+            -webkit-mask-image: linear-gradient(180deg, transparent 40%, #000 50%);
+        }
+        /* 扫描线覆盖 */
+        .scanlines {
+            position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: 0.06;
+            background: repeating-linear-gradient(180deg, transparent 0 2px, #000 2px 4px);
+        }
+        .nav-glass {
+            background: rgba(26,0,51,0.6);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,113,206,0.3);
+        }
+        .album-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,113,206,0.3);
+            border-radius: 4px;
+            transition: all .3s;
+        }
+        .album-card:hover {
+            border-color: var(--pink);
+            box-shadow: 0 0 0 1px var(--pink), 0 0 30px rgba(255,113,206,0.4), 0 0 60px rgba(185,103,255,0.2);
+            transform: translateY(-4px);
+        }
+        .btn-neon {
+            background: linear-gradient(90deg, var(--pink), var(--purple), var(--cyan));
+            background-size: 200% auto;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 2px;
+            padding: 14px 32px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all .3s;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+        .btn-neon:hover { background-position: right center; box-shadow: 0 0 30px rgba(255,113,206,0.6); }
+        .input-neon {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(1,205,254,0.4);
+            color: #fff;
+            border-radius: 2px;
+            padding: 14px 20px;
+            outline: none;
+        }
+        .input-neon:focus { border-color: var(--cyan); box-shadow: 0 0 20px rgba(1,205,254,0.4); }
+        .tag { display:inline-block; padding:2px 10px; border:1px solid currentColor; font-size:11px; letter-spacing:0.1em; font-family:'Orbitron',sans-serif; }
+    </style>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<!-- ===== 1. Nav ===== -->
+<header class="nav-glass sticky top-0 z-50">
+    <nav class="max-w-[1200px] mx-auto px-8 py-4 flex items-center justify-between">
+        <a href="#" class="display text-xl font-bold flex items-center gap-2">
+            <span class="neon-pink">◢</span><span class="gradient-text">NEON DREAMS</span>
+        </a>
+        <div class="hidden md:flex items-center gap-7 display text-sm" style="color:#9d7fcf">
+            <a href="#releases" class="hover:text-[var(--pink)]">RELEASES</a>
+            <a href="#aesthetic" class="hover:text-[var(--pink)]">AESTHETIC</a>
+            <a href="#artists" class="hover:text-[var(--pink)]">ARTISTS</a>
+        </div>
+        <a href="#join" class="btn-neon !py-2 !px-4 !text-xs">JOIN</a>
+    </nav>
+</header>
+
+<main>
+<!-- ===== 2. Hero ===== -->
+<section class="relative min-h-[90vh] flex items-center justify-center overflow-hidden">
+    <div class="sun"></div>
+    <div class="grid-floor"></div>
+    <div class="relative z-10 text-center px-8">
+        <div class="jp text-sm mb-6 neon-cyan tracking-widest">アエステティク · 未来想念</div>
+        <h1 class="display glitch font-black text-6xl md:text-8xl mb-6 gradient-text" data-text="NEON DREAMS">
+            NEON DREAMS
+        </h1>
+        <p class="text-lg md:text-xl mb-10 max-w-xl mx-auto" style="color:#c9a3ff">
+            一个为合成器/蒸汽波音乐人存在的厂牌。<br/>
+            磁带回响，霓虹永恒。
+        </p>
+        <div class="flex flex-wrap gap-4 justify-center">
+            <a href="#releases" class="btn-neon">▶ LISTEN NOW</a>
+            <a href="#join" class="btn-neon" style="background:transparent;border:1px solid var(--cyan);color:var(--cyan);text-shadow:0 0 10px var(--cyan)">JOIN THE CULT</a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 3. Releases ===== -->
+<section id="releases" class="py-24 relative">
+    <div class="max-w-[1200px] mx-auto px-8">
+        <div class="flex items-end justify-between mb-12">
+            <div>
+                <div class="tag neon-cyan mb-3">CATALOG</div>
+                <h2 class="display text-5xl font-black gradient-text">RELEASES</h2>
+            </div>
+            <div class="jp text-sm neon-pink">新作 / 2026</div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+            <div class="album-card p-4">
+                <img src="https://picsum.photos/seed/vapor1/500/500" class="w-full mb-4" style="border-radius:2px;filter:saturate(1.3) hue-rotate(-10deg)" alt=""/>
+                <div class="display font-bold neon-pink">MIDNIGHT DRIVE</div>
+                <div class="text-sm" style="color:#9d7fcf"> Voidwave · 6 track</div>
+            </div>
+            <div class="album-card p-4">
+                <img src="https://picsum.photos/seed/vapor2/500/500" class="w-full mb-4" style="border-radius:2px;filter:saturate(1.4) hue-rotate(40deg)" alt=""/>
+                <div class="display font-bold neon-cyan">PLAZA ECHO</div>
+                <div class="text-sm" style="color:#9d7fcf">Mallsoft Co. · 8 track</div>
+            </div>
+            <div class="album-card p-4">
+                <img src="https://picsum.photos/seed/vapor3/500/500" class="w-full mb-4" style="border-radius:2px;filter:saturate(1.5) hue-rotate(-60deg)" alt=""/>
+                <div class="display font-bold" style="color:var(--purple);text-shadow:0 0 10px var(--purple)">LIQUID SKY</div>
+                <div class="text-sm" style="color:#9d7fcf">Chrome Saint · 5 track</div>
+            </div>
+            <div class="album-card p-4">
+                <img src="https://picsum.photos/seed/vapor4/500/500" class="w-full mb-4" style="border-radius:2px;filter:saturate(1.3) hue-rotate(120deg)" alt=""/>
+                <div class="display font-bold neon-pink">TOKYO RAIN</div>
+                <div class="text-sm" style="color:#9d7fcf">未来美學 · 7 track</div>
+            </div>
+            <div class="album-card p-4">
+                <img src="https://picsum.photos/seed/vapor5/500/500" class="w-full mb-4" style="border-radius:2px;filter:saturate(1.5) hue-rotate(180deg)" alt=""/>
+                <div class="display font-bold neon-cyan">GHOST FREQUENCY</div>
+                <div class="text-sm" style="color:#9d7fcf">Drift Sequencer · 4 track</div>
+            </div>
+            <div class="album-card p-4">
+                <img src="https://picsum.photos/seed/vapor6/500/500" class="w-full mb-4" style="border-radius:2px;filter:saturate(1.4) hue-rotate(-30deg)" alt=""/>
+                <div class="display font-bold" style="color:var(--green);text-shadow:0 0 10px var(--green)">ENDLESS SUMMER</div>
+                <div class="text-sm" style="color:#9d7fcf">Saltwave · 9 track</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 4. Aesthetic ===== -->
+<section id="aesthetic" class="py-24 border-y" style="border-color:rgba(185,103,255,0.2)">
+    <div class="max-w-[820px] mx-auto px-8 text-center">
+        <div class="jp text-sm neon-pink tracking-widest mb-6">美学宣言</div>
+        <h2 class="display text-4xl md:text-5xl font-black mb-8 leading-tight">
+            <span class="neon-cyan">不是怀旧，</span><br/>
+            是<span class="gradient-text">未来从未发生过</span>。
+        </h2>
+        <p class="text-lg leading-relaxed" style="color:#c9a3ff">
+            我们做的是 1985 年本该出现、却迟到了 40 年的音乐。磁带回响，模拟温度，霓虹永恒。每张唱片都像从没关掉的电视雪花里浮出来的梦。
+        </p>
+    </div>
+</section>
+
+<!-- ===== 5. Artists ===== -->
+<section id="artists" class="py-24">
+    <div class="max-w-[1200px] mx-auto px-8">
+        <div class="text-center mb-12">
+            <div class="tag neon-pink mb-3">ROSTER</div>
+            <h2 class="display text-5xl font-black gradient-text">ARTISTS</h2>
+        </div>
+        <div class="grid md:grid-cols-4 gap-6">
+            <div class="album-card p-6 text-center">
+                <img src="https://picsum.photos/seed/artist1/200/200" class="w-24 h-24 rounded-full mx-auto mb-4" style="filter:saturate(1.4) hue-rotate(-20deg)" alt=""/>
+                <div class="display font-bold neon-pink">Voidwave</div>
+                <div class="text-xs" style="color:#9d7fcf">合成器流行</div>
+            </div>
+            <div class="album-card p-6 text-center">
+                <img src="https://picsum.photos/seed/artist2/200/200" class="w-24 h-24 rounded-full mx-auto mb-4" style="filter:saturate(1.4) hue-rotate(60deg)" alt=""/>
+                <div class="display font-bold neon-cyan">Chrome Saint</div>
+                <div class="text-xs" style="color:#9d7fcf">暗黑合成</div>
+            </div>
+            <div class="album-card p-6 text-center">
+                <img src="https://picsum.photos/seed/artist3/200/200" class="w-24 h-24 rounded-full mx-auto mb-4" style="filter:saturate(1.4) hue-rotate(140deg)" alt=""/>
+                <div class="display font-bold" style="color:var(--purple);text-shadow:0 0 10px var(--purple)">未来美學</div>
+                <div class="text-xs" style="color:#9d7fcf">日系蒸汽</div>
+            </div>
+            <div class="album-card p-6 text-center">
+                <img src="https://picsum.photos/seed/artist4/200/200" class="w-24 h-24 rounded-full mx-auto mb-4" style="filter:saturate(1.4) hue-rotate(220deg)" alt=""/>
+                <div class="display font-bold" style="color:var(--green);text-shadow:0 0 10px var(--green)">Saltwave</div>
+                <div class="text-xs" style="color:#9d7fcf">mallsoft</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 6. Newsletter CTA ===== -->
+<section id="join" class="py-24">
+    <div class="max-w-[680px] mx-auto px-8 text-center">
+        <div class="jp text-sm neon-cyan tracking-widest mb-6">加入 cult</div>
+        <h2 class="display text-5xl font-black mb-6 glitch" data-text="TUNE IN.">TUNE IN.</h2>
+        <p class="mb-8" style="color:#c9a3ff">每月一封来自 1985 的邮件，新发行、限量磁带、艺人混音。</p>
+        <form class="flex flex-col sm:flex-row gap-3" onsubmit="event.preventDefault(); this.querySelector('button').textContent='✓ SUBSCRIBED'">
+            <input type="email" required placeholder="your@email.com" class="input-neon flex-1"/>
+            <button class="btn-neon">SUBSCRIBE</button>
+        </form>
+    </div>
+</section>
+</main>
+
+<!-- ===== Footer ===== -->
+<footer class="py-10 border-t" style="border-color:rgba(185,103,255,0.2)">
+    <div class="max-w-[1200px] mx-auto px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="display font-bold gradient-text">◢ NEON DREAMS</div>
+        <div class="jp text-sm" style="color:#9d7fcf">© 1985 / 2026 · 永遠の未来</div>
+        <div class="flex gap-5" style="color:#9d7fcf">
+            <a href="#"><i class="fa-brands fa-bandcamp"></i></a>
+            <a href="#"><i class="fa-brands fa-soundcloud"></i></a>
+            <a href="#"><i class="fa-brands fa-instagram"></i></a>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

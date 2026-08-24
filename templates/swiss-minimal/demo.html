@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FORM STUDIO · 极简黑白瑞士风 Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        :root { --ink:#000; --paper:#fff; --soft:#F5F5F5; --red:#FF0000; }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: 'Inter', 'Helvetica Neue', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .display { font-weight: 900; letter-spacing: -0.04em; line-height: 0.95; }
+        .label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500; }
+        .red { color: var(--red); }
+        .bw { filter: grayscale(1); }
+        .hr { border: none; border-top: 1px solid #000; }
+        .num { font-weight: 700; color: var(--red); font-variant-numeric: tabular-nums; }
+        .btn-swiss {
+            background: #000; color: #fff;
+            border: 2px solid #000; border-radius: 0;
+            padding: 16px 32px;
+            font-weight: 700; font-size: 13px;
+            letter-spacing: 0.12em; text-transform: uppercase;
+            cursor: pointer; transition: all .15s;
+        }
+        .btn-swiss:hover { background: #fff; color: #000; border-color: #000; }
+        .btn-outline {
+            background: transparent; color: #000;
+            border: 2px solid #000; border-radius: 0;
+            padding: 16px 32px;
+            font-weight: 700; font-size: 13px;
+            letter-spacing: 0.12em; text-transform: uppercase;
+            cursor: pointer; transition: all .15s;
+        }
+        .btn-outline:hover { background: #000; color: #fff; }
+        .work-card { border: 1px solid #000; background: #fff; transition: all .2s; cursor: pointer; }
+        .work-card:hover { background: #000; color: #fff; }
+        .work-card:hover .bw { filter: grayscale(1) brightness(0.9); }
+        .work-card:hover .work-num { color: #fff; }
+        a { color: inherit; }
+        .nav-link { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500; }
+        .grid-12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; }
+    </style>
+</head>
+<body>
+
+<!-- ===== 1. Top Bar ===== -->
+<header class="border-b border-black">
+    <div class="max-w-[1400px] mx-auto px-12 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-8">
+            <a href="#" class="display text-2xl">FORM<span class="red">/</span>STUDIO</a>
+            <span class="label text-gray-500 hidden md:inline">Architecture & Spatial Design · Est. 2009</span>
+        </div>
+        <nav class="flex items-center gap-8 nav-link">
+            <a href="#works">Works</a>
+            <a href="#about">About</a>
+            <a href="#services">Services</a>
+            <a href="#contact">Contact</a>
+        </nav>
+        <div class="label red">N°47</div>
+    </div>
+</header>
+
+<main>
+<!-- ===== 2. Hero ===== -->
+<section class="border-b border-black">
+    <div class="max-w-[1400px] mx-auto px-12 py-20 grid-12 items-end">
+        <div class="col-span-12 md:col-span-9">
+            <div class="label red mb-8">2026 · Selected Works</div>
+            <h1 class="display text-6xl md:text-[120px] mb-6">
+                Building<br/>
+                <span class="red">less,</span> but<br/>
+                building <em class="not-italic" style="text-decoration: underline; text-decoration-thickness: 6px; text-underline-offset: 12px;">better</em>.
+            </h1>
+        </div>
+        <div class="col-span-12 md:col-span-3 md:text-right">
+            <p class="text-sm leading-relaxed mb-6 max-w-xs md:ml-auto">
+                上海 / 京都。我们做小而精确的房子，为愿意等待的人。
+            </p>
+            <a href="#works" class="label red inline-flex items-center gap-2 border-b-2 border-red pb-1">View Works →</a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 3. Selected Works ===== -->
+<section id="works" class="border-b border-black">
+    <div class="max-w-[1400px] mx-auto px-12 py-20">
+        <div class="grid-12 items-end mb-12">
+            <div class="col-span-12 md:col-span-8">
+                <div class="label red mb-3">Section 01</div>
+                <h2 class="display text-5xl md:text-7xl">SELECTED<br/>WORKS.</h2>
+            </div>
+            <div class="col-span-12 md:col-span-4 md:text-right">
+                <p class="text-sm">2019–2026 精选。6 个完成项目，<br/>横跨住宅、文化、改造。</p>
+            </div>
+        </div>
+        <div class="grid md:grid-cols-3 gap-0 border-t border-l border-black">
+            <div class="work-card p-6 border-r border-b border-black">
+                <img src="https://picsum.photos/seed/swiss1/600/420" class="w-full bw mb-4" alt=""/>
+                <div class="flex items-baseline gap-3 mb-1">
+                    <span class="num work-num">01</span>
+                    <h3 class="font-bold text-lg">山居 别业</h3>
+                </div>
+                <div class="text-sm text-gray-600">莫干山 · 住宅 · 2024</div>
+            </div>
+            <div class="work-card p-6 border-r border-b border-black">
+                <img src="https://picsum.photos/seed/swiss2/600/420" class="w-full bw mb-4" alt=""/>
+                <div class="flex items-baseline gap-3 mb-1">
+                    <span class="num work-num">02</span>
+                    <h3 class="font-bold text-lg">纸房子 改造</h3>
+                </div>
+                <div class="text-sm text-gray-600">京都 · 改造 · 2023</div>
+            </div>
+            <div class="work-card p-6 border-b border-black">
+                <img src="https://picsum.photos/seed/swiss3/600/420" class="w-full bw mb-4" alt=""/>
+                <div class="flex items-baseline gap-3 mb-1">
+                    <span class="num work-num">03</span>
+                    <h3 class="font-bold text-lg">书店 / 一个</h3>
+                </div>
+                <div class="text-sm text-gray-600">上海 · 文化 · 2025</div>
+            </div>
+            <div class="work-card p-6 border-r border-black">
+                <img src="https://picsum.photos/seed/swiss4/600/420" class="w-full bw mb-4" alt=""/>
+                <div class="flex items-baseline gap-3 mb-1">
+                    <span class="num work-num">04</span>
+                    <h3 class="font-bold text-lg">海边茶室</h3>
+                </div>
+                <div class="text-sm text-gray-600">霞浦 · 茶室 · 2022</div>
+            </div>
+            <div class="work-card p-6 border-r border-black">
+                <img src="https://picsum.photos/seed/swiss5/600/420" class="w-full bw mb-4" alt=""/>
+                <div class="flex items-baseline gap-3 mb-1">
+                    <span class="num work-num">05</span>
+                    <h3 class="font-bold text-lg">老房新居</h3>
+                </div>
+                <div class="text-sm text-gray-600">苏州 · 住宅 · 2026</div>
+            </div>
+            <div class="work-card p-6">
+                <img src="https://picsum.photos/seed/swiss6/600/420" class="w-full bw mb-4" alt=""/>
+                <div class="flex items-baseline gap-3 mb-1">
+                    <span class="num work-num">06</span>
+                    <h3 class="font-bold text-lg">工作室自宅</h3>
+                </div>
+                <div class="text-sm text-gray-600">上海 · 自用 · 2020</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 4. About ===== -->
+<section id="about" class="border-b border-black" style="background:var(--soft)">
+    <div class="max-w-[1400px] mx-auto px-12 py-20 grid-12">
+        <div class="col-span-12 md:col-span-5">
+            <div class="label red mb-3">Section 02</div>
+            <h2 class="display text-5xl md:text-7xl mb-6">我们不<br/><span class="red">追潮流</span>。</h2>
+        </div>
+        <div class="col-span-12 md:col-span-6 md:col-start-7">
+            <p class="text-lg leading-relaxed mb-6">
+                FORM 是一个 9 人的小工作室。我们一年只接 3-4 个项目，每个项目从设计到落地平均 18 个月。
+            </p>
+            <p class="text-lg leading-relaxed mb-8 text-gray-700">
+                我们相信建筑应该被使用 100 年，而不是被拍照 1 年。所以我们用真实的材料——木、石、混凝土、光——把它们的老去也设计进去。
+            </p>
+            <div class="grid grid-cols-3 gap-6 pt-6 border-t border-black">
+                <div><div class="num text-4xl mb-1">17</div><div class="label text-gray-600">Years</div></div>
+                <div><div class="num text-4xl mb-1">42</div><div class="label text-gray-600">Projects</div></div>
+                <div><div class="num text-4xl mb-1">9</div><div class="label text-gray-600">People</div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 5. Services ===== -->
+<section id="services" class="border-b border-black">
+    <div class="max-w-[1400px] mx-auto px-12 py-20">
+        <div class="grid-12 items-end mb-12">
+            <div class="col-span-12 md:col-span-8">
+                <div class="label red mb-3">Section 03</div>
+                <h2 class="display text-5xl md:text-7xl">SERVICES.</h2>
+            </div>
+        </div>
+        <div class="border-t border-black">
+            <div class="grid-12 py-8 border-b border-black items-center">
+                <div class="col-span-1 num text-3xl">01</div>
+                <div class="col-span-12 md:col-span-4"><h3 class="display text-3xl">住宅设计</h3></div>
+                <div class="col-span-12 md:col-span-5 text-sm text-gray-600">私宅、自建、改造。从场地到家具的全流程。</div>
+                <div class="col-span-12 md:col-span-2 md:text-right"><a href="#" class="label red">→ Enquire</a></div>
+            </div>
+            <div class="grid-12 py-8 border-b border-black items-center">
+                <div class="col-span-1 num text-3xl">02</div>
+                <div class="col-span-12 md:col-span-4"><h3 class="display text-3xl">文化空间</h3></div>
+                <div class="col-span-12 md:col-span-5 text-sm text-gray-600">书店、展陈、社区中心、茶室。</div>
+                <div class="col-span-12 md:col-span-2 md:text-right"><a href="#" class="label red">→ Enquire</a></div>
+            </div>
+            <div class="grid-12 py-8 border-b border-black items-center">
+                <div class="col-span-1 num text-3xl">03</div>
+                <div class="col-span-12 md:col-span-4"><h3 class="display text-3xl">老房改造</h3></div>
+                <div class="col-span-12 md:col-span-5 text-sm text-gray-600">老洋房、老厂房、城中村——尊重历史，面向未来。</div>
+                <div class="col-span-12 md:col-span-2 md:text-right"><a href="#" class="label red">→ Enquire</a></div>
+            </div>
+            <div class="grid-12 py-8 items-center">
+                <div class="col-span-1 num text-3xl">04</div>
+                <div class="col-span-12 md:col-span-4"><h3 class="display text-3xl">材料顾问</h3></div>
+                <div class="col-span-12 md:col-span-5 text-sm text-gray-600">为其他工作室提供材料选型与老化设计咨询。</div>
+                <div class="col-span-12 md:col-span-2 md:text-right"><a href="#" class="label red">→ Enquire</a></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 6. Contact ===== -->
+<section id="contact" class="border-b border-black">
+    <div class="max-w-[1400px] mx-auto px-12 py-20 grid-12 items-center">
+        <div class="col-span-12 md:col-span-7">
+            <div class="label red mb-3">Section 04</div>
+            <h2 class="display text-5xl md:text-8xl mb-6">开始<br/>一个项目<span class="red">.</span></h2>
+            <p class="text-lg max-w-md mb-8">我们 2026 年还剩 1 个项目档期。如果你的项目愿意等待，写信给我们。</p>
+        </div>
+        <div class="col-span-12 md:col-span-5">
+            <div class="border border-black p-8">
+                <div class="label text-gray-500 mb-2">Email</div>
+                <a href="mailto:hi@form.studio" class="display text-2xl block mb-6 border-b border-black pb-4">hi@form.studio</a>
+                <div class="label text-gray-500 mb-2">Studio</div>
+                <div class="text-base mb-6">上海徐汇 / 京都中京区</div>
+                <a href="mailto:hi@form.studio" class="btn-swiss inline-block">Enquire →</a>
+            </div>
+        </div>
+    </div>
+</section>
+</main>
+
+<!-- ===== Footer ===== -->
+<footer>
+    <div class="max-w-[1400px] mx-auto px-12 py-10 grid-12">
+        <div class="col-span-12 md:col-span-4">
+            <div class="display text-xl mb-2">FORM<span class="red">/</span>STUDIO</div>
+            <div class="text-sm text-gray-600">Architecture & Spatial Design</div>
+        </div>
+        <div class="col-span-6 md:col-span-3">
+            <div class="label text-gray-500 mb-3">上海</div>
+            <div class="text-sm">徐汇区永嘉路 ×××</div>
+        </div>
+        <div class="col-span-6 md:col-span-3">
+            <div class="label text-gray-500 mb-3">京都</div>
+            <div class="text-sm">中京区六角通 ×××</div>
+        </div>
+        <div class="col-span-12 md:col-span-2 md:text-right">
+            <div class="label red">N°47 / 2026</div>
+        </div>
+    </div>
+    <div class="border-t border-black">
+        <div class="max-w-[1400px] mx-auto px-12 py-4 flex flex-col md:flex-row justify-between gap-2 label text-gray-500">
+            <div>© 2009–2026 FORM STUDIO</div>
+            <div>Designed in Shanghai · Kyoto</div>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>
