@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>STUDIO BANG · 大胆撞色 风格Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        :root {
+            --pink: #FF0080;
+            --orange: #FF8C00;
+            --yellow: #FFE600;
+            --ink: #000;
+            --paper: #fff;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--paper);
+            color: var(--ink);
+        }
+        .display { font-family: 'Archivo Black', sans-serif; letter-spacing: -0.04em; line-height: 0.9; }
+        .hard-shadow { box-shadow: 6px 6px 0 var(--ink); }
+        .hard-shadow-sm { box-shadow: 4px 4px 0 var(--ink); }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            border: 3px solid var(--ink);
+            font-weight: 700;
+            font-family: 'Archivo Black', sans-serif;
+            letter-spacing: 0.02em;
+            transition: transform .15s, box-shadow .15s;
+            cursor: pointer;
+        }
+        .btn:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--ink); }
+        .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+        .btn-pink { background: var(--pink); color: #fff; }
+        .btn-orange { background: var(--orange); color: var(--ink); }
+        .btn-yellow { background: var(--yellow); color: var(--ink); }
+        .card-work {
+            border: 3px solid var(--ink);
+            background: #fff;
+            transition: transform .2s, box-shadow .2s;
+        }
+        .card-work:hover { transform: rotate(-1deg) scale(1.02); box-shadow: 10px 10px 0 var(--ink); }
+        .card-work.pink { background: var(--pink); color: #fff; }
+        .card-work.orange { background: var(--orange); }
+        .card-work.black { background: var(--ink); color: #fff; }
+        .card-work.yellow { background: var(--yellow); }
+        .triangle-deco {
+            width: 0; height: 0;
+            border-left: 60px solid transparent;
+            border-bottom: 100px solid var(--yellow);
+        }
+        .blob {
+            width: 120px; height: 120px;
+            background: var(--orange);
+            border-radius: 50%;
+            border: 3px solid var(--ink);
+        }
+        .marquee {
+            display: flex; gap: 40px;
+            white-space: nowrap;
+            animation: scroll 20s linear infinite;
+        }
+        @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        .section-tag {
+            display: inline-block;
+            background: var(--ink);
+            color: #fff;
+            padding: 4px 14px;
+            font-family: 'Archivo Black', sans-serif;
+            font-size: 13px;
+            letter-spacing: 0.1em;
+        }
+        @media (max-width: 768px) {
+            .hero-text { font-size: 64px !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== 1. Nav ===== -->
+<header class="bg-black text-white sticky top-0 z-50 border-b-4 border-white">
+    <nav class="max-w-[1280px] mx-auto px-6 py-4 flex items-center justify-between">
+        <div class="display text-2xl flex items-center gap-2">
+            <span class="w-7 h-7 bg-[var(--pink)] rounded-full inline-block border-2 border-white"></span>
+            STUDIO BANG
+        </div>
+        <div class="hidden md:flex items-center gap-8 font-medium text-sm">
+            <a href="#work" class="hover:text-[var(--yellow)]">作品</a>
+            <a href="#about" class="hover:text-[var(--yellow)]">关于</a>
+            <a href="#contact" class="hover:text-[var(--yellow)]">联系</a>
+        </div>
+        <a href="#contact" class="btn btn-yellow hard-shadow-sm !py-2 !px-4 text-sm">LET'S TALK</a>
+    </nav>
+</header>
+
+<!-- ===== 2. Hero ===== -->
+<section class="relative overflow-hidden border-b-4 border-black" style="background: var(--paper);">
+    <div class="max-w-[1280px] mx-auto px-6 py-20 relative">
+        <div class="absolute top-10 right-10 blob"></div>
+        <div class="absolute bottom-10 left-1/2 triangle-deco"></div>
+        <div class="section-tag mb-6">EST. 2018 · 上海/东京</div>
+        <h1 class="display hero-text text-[120px] mb-6">
+            WE MAKE<br/>
+            <span style="color: var(--pink);">NOISE.</span>
+        </h1>
+        <p class="text-xl max-w-md mb-10 font-medium">
+            我们不是温柔的工作室。我们做刺眼的、大声的、让人停下来看第二眼的设计。
+        </p>
+        <div class="flex flex-wrap gap-4">
+            <a href="#work" class="btn btn-pink hard-shadow"><i class="fa-solid fa-play"></i> 看作品</a>
+            <a href="#contact" class="btn btn-orange hard-shadow">合作 <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 3. 数据条 ===== -->
+<section class="bg-black text-white py-12 overflow-hidden border-b-4 border-black">
+    <div class="marquee display text-4xl">
+        <span>BRANDING</span><span style="color: var(--pink)">●</span>
+        <span>PACKAGING</span><span style="color: var(--orange)">●</span>
+        <span>WEB DESIGN</span><span style="color: var(--yellow)">●</span>
+        <span>MOTION</span><span style="color: var(--pink)">●</span>
+        <span>BRANDING</span><span style="color: var(--pink)">●</span>
+        <span>PACKAGING</span><span style="color: var(--orange)">●</span>
+        <span>WEB DESIGN</span><span style="color: var(--yellow)">●</span>
+        <span>MOTION</span><span style="color: var(--pink)">●</span>
+    </div>
+</section>
+
+<!-- ===== 4. 作品网格 ===== -->
+<section id="work" class="py-24 bg-white">
+    <div class="max-w-[1280px] mx-auto px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+            <h2 class="display text-7xl">SELECTED<br/><span style="color: var(--orange);">WORK.</span></h2>
+            <p class="text-lg font-medium max-w-sm">2023-2026 年精选，6 个我们最满意的项目。</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="card-work pink p-6 hard-shadow">
+                <img src="https://picsum.photos/seed/bang1/600/600" class="w-full border-3 border-black mb-5" style="border: 3px solid #000" alt=""/>
+                <div class="display text-2xl mb-1">PEACH POP</div>
+                <div class="text-sm opacity-80">饮料品牌设计 · 2025</div>
+            </div>
+            <div class="card-work orange p-6 hard-shadow">
+                <img src="https://picsum.photos/seed/bang2/600/600" class="w-full mb-5" style="border: 3px solid #000" alt=""/>
+                <div class="display text-2xl mb-1">NIGHT MARKET</div>
+                <div class="text-sm font-medium">夜市视觉系统 · 2024</div>
+            </div>
+            <div class="card-work black p-6 hard-shadow">
+                <img src="https://picsum.photos/seed/bang3/600/600" class="w-full mb-5" style="border: 3px solid #fff" alt=""/>
+                <div class="display text-2xl mb-1" style="color: var(--yellow);">TECH FEST</div>
+                <div class="text-sm opacity-80">科技节主视觉 · 2025</div>
+            </div>
+            <div class="card-work yellow p-6 hard-shadow">
+                <img src="https://picsum.photos/seed/bang4/600/600" class="w-full mb-5" style="border: 3px solid #000" alt=""/>
+                <div class="display text-2xl mb-1">CITRUS LAB</div>
+                <div class="text-sm font-medium">包装设计 · 2024</div>
+            </div>
+            <div class="card-work p-6 hard-shadow" style="background: #fff;">
+                <img src="https://picsum.photos/seed/bang5/600/600" class="w-full mb-5" style="border: 3px solid #000" alt=""/>
+                <div class="display text-2xl mb-1">PUNK ZINE</div>
+                <div class="text-sm font-medium">独立刊物 · 2026</div>
+            </div>
+            <div class="card-work pink p-6 hard-shadow">
+                <img src="https://picsum.photos/seed/bang6/600/600" class="w-full mb-5" style="border: 3px solid #000" alt=""/>
+                <div class="display text-2xl mb-1">LOUD TYPE</div>
+                <div class="text-sm opacity-80">字体设计 · 2025</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 5. 数据条 ===== -->
+<section class="bg-[var(--yellow)] py-16 border-y-4 border-black">
+    <div class="max-w-[1280px] mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+        <div>
+            <div class="display text-6xl mb-2">120+</div>
+            <div class="font-medium">交付项目</div>
+        </div>
+        <div>
+            <div class="display text-6xl mb-2" style="color: var(--pink);">8Y</div>
+            <div class="font-medium">运营年限</div>
+        </div>
+        <div>
+            <div class="display text-6xl mb-2">24</div>
+            <div class="font-medium">设计奖项</div>
+        </div>
+        <div>
+            <div class="display text-6xl mb-2" style="color: var(--pink);">∞</div>
+            <div class="font-medium">客户回头</div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 6. About ===== -->
+<section id="about" class="py-24 bg-white">
+    <div class="max-w-[1280px] mx-auto px-6 grid md:grid-cols-12 gap-10 items-center">
+        <div class="md:col-span-5">
+            <img src="https://picsum.photos/seed/bangteam/600/700" class="w-full hard-shadow" style="border: 3px solid #000" alt=""/>
+        </div>
+        <div class="md:col-span-7">
+            <div class="section-tag mb-5">ABOUT</div>
+            <h2 class="display text-6xl mb-6">我们做<br/><span style="color: var(--pink);">不被遗忘</span>的设计。</h2>
+            <p class="text-lg mb-6 leading-relaxed">8 年前，两个从广告公司出逃的设计师在静安的一家咖啡馆吵了一下午，决定做点不一样的东西。</p>
+            <p class="text-lg mb-8 leading-relaxed">我们相信：好的设计不应该是安全的。它应该让你皱一下眉，然后记住一辈子。</p>
+            <a href="#contact" class="btn btn-yellow hard-shadow">和我们聊聊 <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 7. CTA ===== -->
+<section id="contact" class="py-24 border-y-4 border-black" style="background: var(--pink); color: #fff;">
+    <div class="max-w-[1280px] mx-auto px-6 text-center">
+        <div class="section-tag mb-6" style="background: #fff; color: var(--ink);">CONTACT</div>
+        <h2 class="display text-[clamp(60px,12vw,180px)] mb-8">LET'S<br/>TALK.</h2>
+        <a href="mailto:hi@studiobang.com" class="btn hard-shadow" style="background: #fff; color: var(--ink);">
+            hi@studiobang.com <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer class="bg-black text-white py-10">
+    <div class="max-w-[1280px] mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="display text-xl">STUDIO BANG</div>
+        <div class="text-sm opacity-70">© 2026 BANG Inc. Loud & Proud.</div>
+        <div class="flex gap-5 text-lg">
+            <a href="#" class="hover:text-[var(--yellow)]"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" class="hover:text-[var(--yellow)]"><i class="fa-brands fa-behance"></i></a>
+            <a href="#" class="hover:text-[var(--yellow)]"><i class="fa-brands fa-dribbble"></i></a>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

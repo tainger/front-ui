@@ -1,0 +1,13 @@
+{
+  "id": "bold-creative",
+  "name": "大胆撞色风格",
+  "category": "创意设计",
+  "tags": ["撞色", "几何形状", "大字号", "高对比"],
+  "complexity": "入门",
+  "colorPalette": ["#FF0080", "#FF8C00", "#000000", "#FFFFFF"],
+  "description": "热粉撞橙黄的高对比风格，超大字号 + 几何形状，适合创意工作室、潮流品牌、艺术家作品集。",
+  "demoUrl": "/templates/bold-creative/demo.html",
+  "screenshot": "https://picsum.photos/seed/bold-pink/600/360",
+  "version": "1.0.0",
+  "updated": "2026-08-24"
+}

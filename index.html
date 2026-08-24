@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>设计提示词仓库 · Design Prompt Repo</title>
+    <meta property="og:title" content="设计提示词仓库" />
+    <meta property="og:description" content="收集设计风格模板：每个模板自带完整 Demo + Prompt" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="./_shared/base.css" />
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Collection",
+      "name": "设计提示词仓库",
+      "description": "设计风格模板集合"
+    }
+    </script>
+</head>
+<body>
+
+<!-- ===== Nav ===== -->
+<header class="nav">
+    <a href="#" class="nav-brand">
+        <span class="logo">D</span>
+        <span>设计提示词仓库</span>
+    </a>
+    <div class="nav-meta">
+        <a href="https://github.com" target="_blank" rel="noreferrer"><i class="fa-brands fa-github"></i> GitHub</a>
+        <a href="#templates"><i class="fa-solid fa-layer-group"></i> 模板</a>
+    </div>
+</header>
+
+<main>
+<!-- ===== Hero ===== -->
+<section class="hero">
+    <h1>设计风格 <em style="font-style: normal; background: linear-gradient(135deg,#2563EB,#7C3AED); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Prompt 仓库</em></h1>
+    <p>每个风格自带完整 Demo 网站与可复制的 AI Prompt。点击卡片查看效果，一键复制 Prompt 生成同类网站。</p>
+    <div class="hero-stats">
+        <div class="stat"><div class="num" id="stat-count">-</div><div class="label">风格模板</div></div>
+        <div class="stat"><div class="num">7</div><div class="label">段式页面</div></div>
+        <div class="stat"><div class="num">100%</div><div class="label">纯静态</div></div>
+        <div class="stat"><div class="num">$0</div><div class="label">部署成本</div></div>
+    </div>
+</section>
+
+<!-- ===== Toolbar ===== -->
+<div class="toolbar" id="templates">
+    <div class="search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input id="search" type="search" placeholder="搜索风格名称、标签或描述..." />
+    </div>
+    <div class="chips" id="chips"></div>
+</div>
+
+<!-- ===== Grid ===== -->
+<section class="grid" id="grid"></section>
+</main>
+
+<!-- ===== Footer ===== -->
+<footer class="foot">
+    <div>纯静态 · Markdown 驱动 · 零成本部署</div>
+    <div style="margin-top:6px;">© 2026 Design Prompt Repo</div>
+</footer>
+
+<!-- ===== Detail Modal ===== -->
+<div class="modal-mask" id="modal">
+    <div class="modal">
+        <div class="modal-head">
+            <h3 id="modal-title">Prompt</h3>
+            <button class="modal-close" id="modal-close" aria-label="关闭"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+        <div class="modal-foot">
+            <button class="btn primary" id="copy-prompt"><i class="fa-regular fa-copy"></i> 复制完整 Prompt</button>
+            <button class="btn" id="open-demo"><i class="fa-solid fa-arrow-up-right-from-square"></i> 打开 Demo</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Toast ===== -->
+<div class="toast" id="toast">已复制</div>
+
+<!-- ===== 模板数据（方案B：内联数据）===== -->
+<!-- 可通过 node scripts/build.js 从 templates/*/meta.json 自动注入 -->
+<script id="template-data">
+window.__TEMPLATES__ = [
+  {
+    "id": "minimal-saas",
+    "name": "极简SaaS风格",
+    "category": "企业应用",
+    "tags": ["毛玻璃", "大圆角", "蓝紫渐变", "微交互"],
+    "complexity": "中级",
+    "colorPalette": ["#2563EB", "#7C3AED", "#F8FAFC", "#0F172A"],
+    "description": "蓝紫渐变 + 毛玻璃 + 大圆角的现代 SaaS 官网风格，适合产品官网、工具类应用、AI 产品落地页。",
+    "demoUrl": "/templates/minimal-saas/demo.html",
+    "promptUrl": "/templates/minimal-saas/prompt.md",
+    "screenshot": "https://picsum.photos/seed/saas-blue/600/360",
+    "version": "1.0.0",
+    "updated": "2026-08-24"
+  },
+  {
+    "id": "bold-creative",
+    "name": "大胆撞色风格",
+    "category": "创意设计",
+    "tags": ["撞色", "几何形状", "大字号", "高对比"],
+    "complexity": "入门",
+    "colorPalette": ["#FF0080", "#FF8C00", "#000000", "#FFFFFF"],
+    "description": "热粉撞橙黄的高对比风格，超大字号 + 几何形状，适合创意工作室、潮流品牌、艺术家作品集。",
+    "demoUrl": "/templates/bold-creative/demo.html",
+    "promptUrl": "/templates/bold-creative/prompt.md",
+    "screenshot": "https://picsum.photos/seed/bold-pink/600/360",
+    "version": "1.0.0",
+    "updated": "2026-08-24"
+  },
+  {
+    "id": "elegant-editorial",
+    "name": "优雅编辑风格",
+    "category": "内容媒体",
+    "tags": ["衬线字体", "大量留白", "暖色调", "杂志排版"],
+    "complexity": "中级",
+    "colorPalette": ["#1A1A1A", "#8B7355", "#F5F1EB", "#C9A875"],
+    "description": "衬线字体 + 大量留白 + 暖色米调，模仿纸质杂志的优雅感，适合内容站、出版机构、品牌故事页。",
+    "demoUrl": "/templates/elegant-editorial/demo.html",
+    "promptUrl": "/templates/elegant-editorial/prompt.md",
+    "screenshot": "https://picsum.photos/seed/elegant-cream/600/360",
+    "version": "1.0.0",
+    "updated": "2026-08-24"
+  },
+  {
+    "id": "tech-dark",
+    "name": "科技暗黑风格",
+    "category": "开发者工具",
+    "tags": ["终端美学", "霓虹绿", "等宽字体", "网格背景", "发光效果"],
+    "complexity": "中级",
+    "colorPalette": ["#00FF9D", "#00D9FF", "#0A0E1A", "#1A1F2E"],
+    "description": "近黑底 + 霓虹绿/青终端美学 + 等宽字体 + 网格背景，适合开发者工具、基础设施、Web3、安全产品。",
+    "demoUrl": "/templates/tech-dark/demo.html",
+    "promptUrl": "/templates/tech-dark/prompt.md",
+    "screenshot": "https://picsum.photos/seed/tech-neon/600/360",
+    "version": "1.0.0",
+    "updated": "2026-08-24"
+  },
+  {
+    "id": "hand-drawn",
+    "name": "手绘插画风",
+    "category": "教育生活",
+    "tags": ["手绘涂鸦", "圆润边框", "暖色系", "插画装饰", "马克笔感"],
+    "complexity": "入门",
+    "colorPalette": ["#FFF8F0", "#E07856", "#E8B84B", "#7BA05B", "#3D2817"],
+    "description": "暖米底 + 手绘涂鸦边框 + 马克笔感插画，亲切温暖，适合教育、儿童、社区、生活方式产品。",
+    "demoUrl": "/templates/hand-drawn/demo.html",
+    "promptUrl": "/templates/hand-drawn/prompt.md",
+    "screenshot": "https://picsum.photos/seed/doodle-warm/600/360",
+    "version": "1.0.0",
+    "updated": "2026-08-24"
+  }
+];
+</script>
+
+<!-- ===== 渲染引擎 ===== -->
+<script src="./_shared/scripts/render.js"></script>
+<script>
+    // 显示模板数量
+    document.getElementById('stat-count').textContent = window.__TEMPLATES__.length;
+</script>
+
+</body>
+</html>

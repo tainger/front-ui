@@ -1,0 +1,13 @@
+{
+  "id": "tech-dark",
+  "name": "科技暗黑风格",
+  "category": "开发者工具",
+  "tags": ["终端美学", "霓虹绿", "等宽字体", "网格背景", "发光效果"],
+  "complexity": "中级",
+  "colorPalette": ["#00FF9D", "#00D9FF", "#0A0E1A", "#1A1F2E"],
+  "description": "近黑底 + 霓虹绿/青终端美学 + 等宽字体 + 网格背景，适合开发者工具、基础设施、Web3、安全产品。",
+  "demoUrl": "/templates/tech-dark/demo.html",
+  "screenshot": "https://picsum.photos/seed/tech-neon/600/360",
+  "version": "1.0.0",
+  "updated": "2026-08-24"
+}

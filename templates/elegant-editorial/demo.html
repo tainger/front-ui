@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>THE QUIET · 优雅编辑风格 Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700;900&family=Lora:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        :root {
+            --ink: #1A1A1A;
+            --brown: #8B7355;
+            --cream: #F5F1EB;
+            --gold: #C9A875;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: var(--cream);
+            color: var(--ink);
+            font-family: 'Lora', Georgia, serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .display { font-family: 'Playfair Display', Georgia, serif; letter-spacing: -0.02em; }
+        .sans { font-family: 'Inter', sans-serif; }
+        .label {
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--brown);
+            font-weight: 500;
+        }
+        .hr-soft { height: 1px; background: var(--brown); opacity: 0.3; border: none; }
+        .img-mute { filter: grayscale(0.3) sepia(0.15); }
+        .drop-cap::first-letter {
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+            float: left;
+            font-size: 4.5em;
+            line-height: 0.85;
+            padding: 6px 12px 0 0;
+            color: var(--gold);
+        }
+        .read-width { max-width: 640px; }
+        .num {
+            font-family: 'Playfair Display', serif;
+            font-weight: 400;
+            font-style: italic;
+            color: var(--gold);
+        }
+        a { color: var(--brown); transition: color .2s; }
+        a:hover { color: var(--ink); }
+        .nav-link { font-family: 'Inter', sans-serif; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+        .btn-subscribe {
+            font-family: 'Inter', sans-serif;
+            background: var(--ink);
+            color: var(--cream);
+            padding: 14px 32px;
+            border: none;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background .2s;
+        }
+        .btn-subscribe:hover { background: var(--brown); }
+        .article-card { transition: opacity .3s; }
+        .article-card:hover { opacity: 0.75; }
+    </style>
+</head>
+<body>
+
+<!-- ===== Top Bar ===== -->
+<header class="border-b" style="border-color: rgba(139,115,85,0.3);">
+    <div class="max-w-[1100px] mx-auto px-8 py-6 flex items-center justify-between">
+        <div class="label">EST. 2014 · 上海</div>
+        <div class="display text-2xl font-bold tracking-tight">THE QUIET</div>
+        <div class="label">ISSUE Nº 47</div>
+    </div>
+    <nav class="border-t" style="border-color: rgba(139,115,85,0.2);">
+        <div class="max-w-[1100px] mx-auto px-8 py-4 flex items-center justify-center gap-10 nav-link">
+            <a href="#">本期</a>
+            <a href="#">过往</a>
+            <a href="#">专题</a>
+            <a href="#">作者</a>
+            <a href="#">关于</a>
+        </div>
+    </nav>
+</header>
+
+<main>
+<!-- ===== Hero ===== -->
+<section class="py-24 text-center">
+    <div class="max-w-[900px] mx-auto px-8">
+        <div class="label mb-8">AUGUST 2026 · MONTHLY</div>
+        <h1 class="display text-6xl md:text-8xl font-bold leading-[1.05] mb-8">
+            在嘈杂的<br/>
+            <em style="color: var(--brown); font-weight: 400;">时代</em>，<br/>
+            读一些慢的<em style="color: var(--gold); font-weight: 400;">东西</em>。
+        </h1>
+        <p class="text-xl text-[var(--brown)] italic max-w-xl mx-auto leading-relaxed" style="font-family: 'Lora', serif;">
+            一本月度出版的独立刊物。关注被遗忘的角落、被忽略的写作者，以及那些值得花两小时读完的文字。
+        </p>
+        <hr class="hr-soft w-24 mx-auto my-12"/>
+        <div class="flex items-center justify-center gap-6 label">
+            <span>主理人 · 林深</span>
+            <span>·</span>
+            <span>本期 6 篇文章</span>
+            <span>·</span>
+            <span>阅读时长 42 分钟</span>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Featured ===== -->
+<section class="py-16">
+    <div class="max-w-[1100px] mx-auto px-8 grid md:grid-cols-12 gap-10 items-center">
+        <div class="md:col-span-7">
+            <img src="https://picsum.photos/seed/quiet-feat/800/500" class="img-mute w-full" alt=""/>
+            <div class="mt-3 text-sm italic text-[var(--brown)]" style="font-family: 'Lora', serif;">摄影：周原，摄于福建霞浦，2026 年 7 月</div>
+        </div>
+        <div class="md:col-span-5">
+            <div class="label mb-4">FEATURE · 封面故事</div>
+            <h2 class="display text-4xl md:text-5xl font-bold leading-tight mb-6">
+                一个渔村的<em style="color: var(--brown); font-weight: 400;">黄昏</em>，
+                与它消失的<em style="color: var(--gold); font-weight: 400;">语言</em>
+            </h2>
+            <p class="text-lg leading-[1.8] mb-6 text-[var(--ink)]" style="font-family: 'Lora', serif;">
+                霞浦的海还在，但说闽东语的老渔民，一年比一年少。我们去那里待了十一天，记录一种正在退潮的生活方式。
+            </p>
+            <a href="#" class="label inline-flex items-center gap-2 border-b pb-1" style="border-color: var(--brown);">
+                继续阅读 <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<hr class="hr-soft max-w-[1100px] mx-auto my-16"/>
+
+<!-- ===== Article List ===== -->
+<section class="py-16">
+    <div class="max-w-[1100px] mx-auto px-8">
+        <div class="text-center mb-16">
+            <div class="label mb-3">IN THIS ISSUE</div>
+            <h2 class="display text-5xl font-bold">本期目录</h2>
+        </div>
+        <div class="grid md:grid-cols-3 gap-12">
+            <article class="article-card">
+                <img src="https://picsum.photos/seed/quiet1/600/400" class="img-mute w-full mb-5" alt=""/>
+                <div class="num text-5xl mb-3">01</div>
+                <div class="label mb-2">ESSAY · 散文</div>
+                <h3 class="display text-2xl font-bold mb-3 leading-snug">关于<em style="color:var(--brown);font-weight:400;">沉默</em>的七种说法</h3>
+                <p class="leading-relaxed text-[var(--brown)]" style="font-family:'Lora',serif;">沉默不是缺席，它有自己的语法与温度。</p>
+            </article>
+            <article class="article-card">
+                <img src="https://picsum.photos/seed/quiet2/600/400" class="img-mute w-full mb-5" alt=""/>
+                <div class="num text-5xl mb-3">02</div>
+                <div class="label mb-2">INTERVIEW · 访谈</div>
+                <h3 class="display text-2xl font-bold mb-3 leading-snug">与<em style="color:var(--brown);font-weight:400;">木匠</em>对话的下午</h3>
+                <p class="leading-relaxed text-[var(--brown)]" style="font-family:'Lora',serif;">他做了四十年椅子，说每根木头都有自己的脾气。</p>
+            </article>
+            <article class="article-card">
+                <img src="https://picsum.photos/seed/quiet3/600/400" class="img-mute w-full mb-5" alt=""/>
+                <div class="num text-5xl mb-3">03</div>
+                <div class="label mb-2">FICTION · 小说</div>
+                <h3 class="display text-2xl font-bold mb-3 leading-snug">最后一班<em style="color:var(--brown);font-weight:400;">电车</em></h3>
+                <p class="leading-relaxed text-[var(--brown)]" style="font-family:'Lora',serif;">她每天坐这班车回家，直到有一天它不再停靠。</p>
+            </article>
+            <article class="article-card">
+                <img src="https://picsum.photos/seed/quiet4/600/400" class="img-mute w-full mb-5" alt=""/>
+                <div class="num text-5xl mb-3">04</div>
+                <div class="label mb-2">REPORTAGE · 纪实</div>
+                <h3 class="display text-2xl font-bold mb-3 leading-snug">城市边缘的<em style="color:var(--brown);font-weight:400;">菜市场</em></h3>
+                <p class="leading-relaxed text-[var(--brown)]" style="font-family:'Lora',serif;">凌晨三点的灯光下，有一座城市真正的早市。</p>
+            </article>
+            <article class="article-card">
+                <img src="https://picsum.photos/seed/quiet5/600/400" class="img-mute w-full mb-5" alt=""/>
+                <div class="num text-5xl mb-3">05</div>
+                <div class="label mb-2">POETRY · 诗</div>
+                <h3 class="display text-2xl font-bold mb-3 leading-snug">十首关于<em style="color:var(--brown);font-weight:400;">秋天</em>的短诗</h3>
+                <p class="leading-relaxed text-[var(--brown)]" style="font-family:'Lora',serif;">年轻诗人徐黎的组诗，关于落叶与告别。</p>
+            </article>
+            <article class="article-card">
+                <img src="https://picsum.photos/seed/quiet6/600/400" class="img-mute w-full mb-5" alt=""/>
+                <div class="num text-5xl mb-3">06</div>
+                <div class="label mb-2">COLUMN · 专栏</div>
+                <h3 class="display text-2xl font-bold mb-3 leading-snug">为什么我们<em style="color:var(--brown);font-weight:400;">写信</em>？</h3>
+                <p class="leading-relaxed text-[var(--brown)]" style="font-family:'Lora',serif;">手写信的复兴不是怀旧，是对慢的重新发现。</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Editor's Note ===== -->
+<section class="py-24">
+    <div class="read-width mx-auto px-8 text-center">
+        <div class="label mb-6">EDITOR'S NOTE · 主编手记</div>
+        <h2 class="display text-4xl font-bold mb-8 leading-tight">
+            这一期，我们想聊聊"<em style="color:var(--brown);font-weight:400;">慢</em>"
+        </h2>
+        <hr class="hr-soft w-16 mx-auto mb-10"/>
+        <p class="drop-cap text-left text-lg leading-[1.8] mb-6" style="font-family:'Lora',serif;">
+            做这一期的缘起很简单。某天傍晚，我在地铁里看见一个年轻人合上手机，从包里掏出一本纸质书来读。那是个再普通不过的动作，但在 2026 年显得有些古怪——周围所有人都在看屏幕，只有他在翻页。
+        </p>
+        <p class="text-left text-lg leading-[1.8] mb-6 text-[var(--brown)]" style="font-family:'Lora',serif;">
+            我突然意识到，"慢"已经不再是默认状态，而是一种需要刻意练习的能力。这期六篇文章，都在不同侧面触碰同一件事：当世界越来越快，我们如何重新找回与慢的相处方式。
+        </p>
+        <div class="mt-10 text-sm italic text-[var(--brown)]" style="font-family:'Lora',serif;">—— 主编 林深，写于 2026 年 8 月</div>
+    </div>
+</section>
+
+<!-- ===== Newsletter ===== -->
+<section class="py-24 border-y" style="border-color: rgba(139,115,85,0.3);">
+    <div class="max-w-[640px] mx-auto px-8 text-center">
+        <div class="label mb-6">NEWSLETTER · 订阅</div>
+        <h2 class="display text-5xl font-bold mb-6 leading-tight">每月一封<em style="color:var(--brown);font-weight:400;">慢信</em>，<br/>寄到你的邮箱。</h2>
+        <p class="text-lg text-[var(--brown)] mb-10 leading-relaxed" style="font-family:'Lora',serif;">
+            没有推送轰炸，没有营销话术。每月一封，精选一篇本期长文 + 主编手写一句话。
+        </p>
+        <form class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto" onsubmit="event.preventDefault(); this.querySelector('button').textContent='已订阅 ✓';">
+            <input type="email" required placeholder="your@email.com" class="flex-1 px-4 py-4 bg-transparent border text-base" style="border-color: var(--brown); color: var(--ink); font-family: 'Lora', serif;"/>
+            <button type="submit" class="btn-subscribe">订阅</button>
+        </form>
+        <div class="text-xs text-[var(--brown)] mt-5 sans">免费 · 随时退订 · 不出售邮箱</div>
+    </div>
+</section>
+</main>
+
+<!-- ===== Footer ===== -->
+<footer class="py-16">
+    <div class="max-w-[1100px] mx-auto px-8 grid md:grid-cols-12 gap-10">
+        <div class="md:col-span-5">
+            <div class="display text-3xl font-bold mb-4">THE QUIET</div>
+            <p class="text-[var(--brown)] leading-relaxed mb-6" style="font-family:'Lora',serif;">
+                一本月度出版的独立文化刊物。我们相信，慢的东西仍然值得被认真做。
+            </p>
+        </div>
+        <div class="md:col-span-3">
+            <div class="label mb-4">栏目</div>
+            <ul class="space-y-2" style="font-family:'Lora',serif;">
+                <li><a href="#">散文</a></li>
+                <li><a href="#">访谈</a></li>
+                <li><a href="#">小说</a></li>
+                <li><a href="#">诗</a></li>
+            </ul>
+        </div>
+        <div class="md:col-span-4">
+            <div class="label mb-4">联络</div>
+            <ul class="space-y-2" style="font-family:'Lora',serif;">
+                <li>hello@thequiet.press</li>
+                <li>上海市徐汇区某弄 12 号</li>
+                <li class="pt-2 flex gap-4">
+                    <a href="#"><i class="fa-brands fa-weibo"></i></a>
+                    <a href="#"><i class="fa-solid fa-envelope"></i></a>
+                    <a href="#"><i class="fa-solid fa-rss"></i></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <hr class="hr-soft max-w-[1100px] mx-auto my-10"/>
+    <div class="max-w-[1100px] mx-auto px-8 text-center italic text-sm text-[var(--brown)]" style="font-family:'Lora',serif;">
+        © 2026 THE QUIET. 慢工出细活。
+    </div>
+</footer>
+
+</body>
+</html>

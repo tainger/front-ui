@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lumino · 极简SaaS 风格Demo</title>
+
+    <!-- 外部依赖 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <!-- 风格特定CSS -->
+    <style>
+        :root {
+            --primary: #2563EB;
+            --secondary: #7C3AED;
+            --bg: #F8FAFC;
+            --ink: #0F172A;
+            --muted: #475569;
+            --soft: #94A3B8;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            font-family: 'Inter', -apple-system, system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+        .gradient { background: linear-gradient(135deg, var(--primary), var(--secondary)); }
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        /* 毛玻璃导航 */
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+        }
+        /* Hero 光斑背景 */
+        .hero-bg {
+            background:
+                radial-gradient(ellipse 60% 50% at 80% 20%, rgba(124,58,237,.18), transparent 60%),
+                radial-gradient(ellipse 50% 40% at 20% 10%, rgba(37,99,235,.18), transparent 60%),
+                var(--bg);
+        }
+        /* 卡片 */
+        .card {
+            background: #fff;
+            border: 1px solid rgba(15, 23, 42, 0.06);
+            border-radius: 20px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+            transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s, border-color .3s;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(124,58,237,.35);
+            box-shadow: 0 24px 48px -16px rgba(124,58,237,.25);
+        }
+        /* 按钮 */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: filter .2s, transform .1s;
+            border: none;
+        }
+        .btn-primary:hover { filter: brightness(1.1); }
+        .btn-primary:active { transform: scale(.98); }
+        .btn-ghost {
+            background: #fff;
+            color: var(--ink);
+            border: 1px solid rgba(15,23,42,0.1);
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all .2s;
+        }
+        .btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+        /* 图标圆框 */
+        .icon-box {
+            width: 48px; height: 48px;
+            border-radius: 14px;
+            display: grid; place-items: center;
+            background: linear-gradient(135deg, rgba(37,99,235,.12), rgba(124,58,237,.12));
+            color: var(--primary);
+            font-size: 20px;
+        }
+        /* 定价高亮 */
+        .price-popular {
+            position: relative;
+            background: var(--ink);
+            color: #fff;
+        }
+        .price-popular::before {
+            content: '';
+            position: absolute; inset: 0;
+            border-radius: 20px;
+            padding: 2px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+        /* Mockup */
+        .mockup {
+            border-radius: 16px;
+            background: #fff;
+            border: 1px solid rgba(15,23,42,0.08);
+            box-shadow: 0 30px 60px -20px rgba(15,23,42,0.25);
+            overflow: hidden;
+        }
+        .mockup-bar {
+            height: 36px;
+            display: flex; align-items: center; gap: 6px;
+            padding: 0 14px;
+            border-bottom: 1px solid rgba(15,23,42,0.06);
+        }
+        .mockup-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .reveal { opacity: 0; transform: translateY(20px); transition: all .7s cubic-bezier(.2,.8,.2,1); }
+        .reveal.in { opacity: 1; transform: none; }
+    </style>
+</head>
+<body>
+
+<!-- ===== 1. Nav ===== -->
+<header class="glass sticky top-0 z-50">
+    <nav class="max-w-[1200px] mx-auto px-8 py-4 flex items-center justify-between">
+        <a href="#" class="flex items-center gap-2 font-extrabold text-lg tracking-tight">
+            <span class="w-9 h-9 rounded-xl gradient text-white grid place-items-center font-black">L</span>
+            Lumino
+        </a>
+        <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+            <a href="#features" class="hover:text-slate-900">功能</a>
+            <a href="#showcase" class="hover:text-slate-900">方案</a>
+            <a href="#pricing" class="hover:text-slate-900">定价</a>
+            <a href="#testimonials" class="hover:text-slate-900">客户</a>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="#" class="hidden sm:inline-block text-sm font-semibold text-slate-600 hover:text-slate-900">登录</a>
+            <a href="#" class="btn-primary px-4 py-2 text-sm">免费开始</a>
+        </div>
+    </nav>
+</header>
+
+<main>
+<!-- ===== 2. Hero ===== -->
+<section class="hero-bg">
+    <div class="max-w-[1200px] mx-auto px-8 py-24 grid md:grid-cols-2 gap-12 items-center">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 mb-6">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                v2.0 已发布 · 新增 AI 摘要
+            </div>
+            <h1 class="text-5xl md:text-6xl font-extrabold leading-[1.05] tracking-tight mb-6">
+                让团队的<span class="gradient-text">知识</span><br/>
+                像呼吸一样自然流动
+            </h1>
+            <p class="text-lg text-slate-600 mb-8 leading-relaxed max-w-md">
+                Lumino 是一个 AI 驱动的团队知识库，自动整理文档、智能检索、即时回答，让知识不再沉睡。
+            </p>
+            <div class="flex flex-wrap gap-3 mb-8">
+                <a href="#" class="btn-primary px-6 py-3 inline-flex items-center gap-2">
+                    免费试用 14 天 <i class="fa-solid fa-arrow-right text-sm"></i>
+                </a>
+                <a href="#" class="btn-ghost px-6 py-3 inline-flex items-center gap-2">
+                    <i class="fa-regular fa-circle-play"></i> 观看演示
+                </a>
+            </div>
+            <div class="flex items-center gap-4 text-sm text-slate-500">
+                <div class="flex -space-x-2">
+                    <img src="https://picsum.photos/seed/u1/40/40" class="w-8 h-8 rounded-full border-2 border-white" alt=""/>
+                    <img src="https://picsum.photos/seed/u2/40/40" class="w-8 h-8 rounded-full border-2 border-white" alt=""/>
+                    <img src="https://picsum.photos/seed/u3/40/40" class="w-8 h-8 rounded-full border-2 border-white" alt=""/>
+                </div>
+                <span>已为 <strong class="text-slate-900">2,400+</strong> 团队提供支持</span>
+            </div>
+        </div>
+        <div class="relative">
+            <div class="mockup">
+                <div class="mockup-bar">
+                    <span class="mockup-dot bg-red-400"></span>
+                    <span class="mockup-dot bg-amber-400"></span>
+                    <span class="mockup-dot bg-emerald-400"></span>
+                </div>
+                <div class="p-5">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="icon-box"><i class="fa-solid fa-sparkles"></i></div>
+                        <div>
+                            <div class="font-bold text-sm">Lumino AI</div>
+                            <div class="text-xs text-slate-500">正在分析 142 篇文档</div>
+                        </div>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 p-4 mb-3">
+                        <div class="text-xs text-slate-500 mb-1">问题</div>
+                        <div class="text-sm font-medium">报销流程要哪些材料？</div>
+                    </div>
+                    <div class="rounded-xl bg-gradient-to-br from-blue-50 to-purple-50 p-4 border border-blue-100">
+                        <div class="text-xs gradient-text font-semibold mb-1">AI 回答</div>
+                        <div class="text-sm leading-relaxed">需要：①发票原件 ②行程单 ③部门负责人审批。提交后 3 个工作日内到账…</div>
+                    </div>
+                </div>
+            </div>
+            <div class="absolute -top-3 -right-3 gradient text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg">
+                <i class="fa-solid fa-bolt"></i> 实时
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 3. Features ===== -->
+<section id="features" class="py-24">
+    <div class="max-w-[1200px] mx-auto px-8">
+        <div class="text-center mb-16">
+            <div class="text-sm font-bold gradient-text uppercase tracking-wider mb-3">Features</div>
+            <h2 class="text-4xl font-extrabold tracking-tight mb-4">让团队效率翻倍的核心能力</h2>
+            <p class="text-slate-600 max-w-xl mx-auto">从文档整理到智能问答，覆盖知识管理的全流程</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6">
+            <div class="card p-7">
+                <div class="icon-box mb-5"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <h3 class="text-xl font-bold mb-2">AI 自动整理</h3>
+                <p class="text-slate-600 text-sm leading-relaxed">自动识别文档类型、抽取关键信息，生成结构化目录，无需手动分类。</p>
+            </div>
+            <div class="card p-7">
+                <div class="icon-box mb-5"><i class="fa-solid fa-magnifying-glass"></i></div>
+                <h3 class="text-xl font-bold mb-2">语义检索</h3>
+                <p class="text-slate-600 text-sm leading-relaxed">不只是关键词匹配，理解你"想问什么"，跨文档聚合答案并给出引用。</p>
+            </div>
+            <div class="card p-7">
+                <div class="icon-box mb-5"><i class="fa-solid fa-comments"></i></div>
+                <h3 class="text-xl font-bold mb-2">即时问答</h3>
+                <p class="text-slate-600 text-sm leading-relaxed">在 Slack、企微、浏览器直接提问，Lumino 3 秒内给出团队知识库的答案。</p>
+            </div>
+            <div class="card p-7">
+                <div class="icon-box mb-5"><i class="fa-solid fa-link"></i></div>
+                <h3 class="text-xl font-bold mb-2">多源同步</h3>
+                <p class="text-slate-600 text-sm leading-relaxed">Notion / 飞书 / Confluence / GitHub 一键接入，知识统一一处管理。</p>
+            </div>
+            <div class="card p-7">
+                <div class="icon-box mb-5"><i class="fa-solid fa-shield-halved"></i></div>
+                <h3 class="text-xl font-bold mb-2">权限管理</h3>
+                <p class="text-slate-600 text-sm leading-relaxed">细粒度到单篇文档的访问控制，AI 回答自动遵守已有权限边界。</p>
+            </div>
+            <div class="card p-7">
+                <div class="icon-box mb-5"><i class="fa-solid fa-chart-line"></i></div>
+                <h3 class="text-xl font-bold mb-2">知识洞察</h3>
+                <p class="text-slate-600 text-sm leading-relaxed">发现哪些问题被频繁搜索却无答案，反向驱动文档补全与优化。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 4. Showcase ===== -->
+<section id="showcase" class="py-24 bg-white">
+    <div class="max-w-[1200px] mx-auto px-8 grid md:grid-cols-2 gap-16 items-center">
+        <div>
+            <img src="https://picsum.photos/seed/showcase1/720/480" class="rounded-2xl shadow-xl" alt=""/>
+        </div>
+        <div>
+            <div class="text-sm font-bold gradient-text uppercase tracking-wider mb-3">Workflow</div>
+            <h2 class="text-4xl font-extrabold tracking-tight mb-5">从"找不到"到"问一下就知道"</h2>
+            <p class="text-slate-600 mb-6 leading-relaxed">新人入职不用翻三天文档，直接问 Lumino："年假怎么休？""报销去哪提交？"——答案秒回，附带原文链接。</p>
+            <ul class="space-y-3 mb-8">
+                <li class="flex items-start gap-3">
+                    <i class="fa-solid fa-check text-blue-600 mt-1"></i>
+                    <span class="text-slate-700">支持中文自然语言提问，无需关键词</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <i class="fa-solid fa-check text-blue-600 mt-1"></i>
+                    <span class="text-slate-700">每个答案附带文档引用，可追溯</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <i class="fa-solid fa-check text-blue-600 mt-1"></i>
+                    <span class="text-slate-700">回答自动更新，文档变更后无需重训</span>
+                </li>
+            </ul>
+            <a href="#" class="btn-ghost px-5 py-2.5 text-sm inline-flex items-center gap-2">了解更多 <i class="fa-solid fa-arrow-right text-xs"></i></a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 5. Testimonials ===== -->
+<section id="testimonials" class="py-24">
+    <div class="max-w-[1200px] mx-auto px-8">
+        <div class="text-center mb-16">
+            <div class="text-sm font-bold gradient-text uppercase tracking-wider mb-3">Customers</div>
+            <h2 class="text-4xl font-extrabold tracking-tight mb-4">他们都在用 Lumino</h2>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6">
+            <div class="card p-7">
+                <div class="flex text-amber-400 mb-4">★★★★★</div>
+                <p class="text-slate-700 leading-relaxed mb-6">"新人入职成本降低了 60%，平均一周能独立上岗，再也不用我手把手带。"</p>
+                <div class="flex items-center gap-3">
+                    <img src="https://picsum.photos/seed/t1/60/60" class="w-10 h-10 rounded-full" alt=""/>
+                    <div>
+                        <div class="font-semibold text-sm">林晓</div>
+                        <div class="text-xs text-slate-500">某 SaaS 公司 · HR 负责人</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card p-7">
+                <div class="flex text-amber-400 mb-4">★★★★★</div>
+                <p class="text-slate-700 leading-relaxed mb-6">"以前找一份历史方案要翻半天飞书，现在直接问 Lumino，3 秒拿到答案 + 原文链接。"</p>
+                <div class="flex items-center gap-3">
+                    <img src="https://picsum.photos/seed/t2/60/60" class="w-10 h-10 rounded-full" alt=""/>
+                    <div>
+                        <div class="font-semibold text-sm">张维</div>
+                        <div class="text-xs text-slate-500">某广告公司 · 策略总监</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card p-7">
+                <div class="flex text-amber-400 mb-4">★★★★★</div>
+                <p class="text-slate-700 leading-relaxed mb-6">"权限管理做得很细，不同部门问同一个问题得到的答案范围不同，安全合规省心。"</p>
+                <div class="flex items-center gap-3">
+                    <img src="https://picsum.photos/seed/t3/60/60" class="w-10 h-10 rounded-full" alt=""/>
+                    <div>
+                        <div class="font-semibold text-sm">王磊</div>
+                        <div class="text-xs text-slate-500">某金融公司 · IT 主管</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 6. Pricing ===== -->
+<section id="pricing" class="py-24 bg-white">
+    <div class="max-w-[1200px] mx-auto px-8">
+        <div class="text-center mb-16">
+            <div class="text-sm font-bold gradient-text uppercase tracking-wider mb-3">Pricing</div>
+            <h2 class="text-4xl font-extrabold tracking-tight mb-4">简单透明的定价</h2>
+            <p class="text-slate-600">14 天免费试用，无需信用卡</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            <div class="card p-8">
+                <div class="text-sm font-bold text-slate-500 mb-2">Starter</div>
+                <div class="text-4xl font-extrabold mb-1">¥0<span class="text-base font-medium text-slate-500">/月</span></div>
+                <div class="text-sm text-slate-500 mb-6">5 人以内小团队</div>
+                <ul class="space-y-3 text-sm text-slate-700 mb-8">
+                    <li class="flex gap-2"><i class="fa-solid fa-check text-blue-600"></i> 50 篇文档</li>
+                    <li class="flex gap-2"><i class="fa-solid fa-check text-blue-600"></i> 100 次 AI 问答/月</li>
+                    <li class="flex gap-2"><i class="fa-solid fa-check text-blue-600"></i> 基础权限管理</li>
+                </ul>
+                <a href="#" class="btn-ghost block text-center py-2.5 text-sm">免费开始</a>
+            </div>
+            <div class="card price-popular p-8">
+                <div class="text-xs font-bold gradient-text uppercase mb-2">Most Popular</div>
+                <div class="text-sm font-bold text-slate-300 mb-2">Pro</div>
+                <div class="text-4xl font-extrabold mb-1">¥99<span class="text-base font-medium text-slate-400">/人/月</span></div>
+                <div class="text-sm text-slate-400 mb-6">成长型团队</div>
+                <ul class="space-y-3 text-sm text-slate-300 mb-8">
+                    <li class="flex gap-2"><i class="fa-solid fa-check text-blue-400"></i> 无限文档</li>
+                    <li class="flex gap-2"><i class="fa-solid fa-check text-blue-400"></i> 无限 AI 问答</li>
+                    <li class="flex gap-2"><i class="fa-solid fa-check text-blue-400"></i> 多源同步（飞书/Notion）</li>
+                    <li class="flex gap-2"><i class="fa-solid fa-check text-blue-400"></i> 细粒度权限</li>
+                </ul>
+                <a href="#" class="btn-primary block text-center py-2.5 text-sm">14 天免费试用</a>
+            </div>
+            <div class="card p-8">
+                <div class="text-sm font-bold text-slate-500 mb-2">Enterprise</div>
+                <div class="text-4xl font-extrabold mb-1">定制</div>
+                <div class="text-sm text-slate-500 mb-6">大型组织</div>
+                <ul class="space-y-3 text-sm text-slate-700 mb-8">
+                    <li class="flex gap-2"><i class="fa-solid fa-check text-blue-600"></i> 私有化部署</li>
+                    <li class="flex gap-2"><i class="fa-solid fa-check text-blue-600"></i> SLA 99.9%</li>
+                    <li class="flex gap-2"><i class="fa-solid fa-check text-blue-600"></i> 专属客户成功</li>
+                    <li class="flex gap-2"><i class="fa-solid fa-check text-blue-600"></i> 审计日志</li>
+                </ul>
+                <a href="#" class="btn-ghost block text-center py-2.5 text-sm">联系销售</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 7. CTA ===== -->
+<section class="py-24">
+    <div class="max-w-[1200px] mx-auto px-8">
+        <div class="gradient rounded-3xl px-8 py-16 text-center text-white relative overflow-hidden">
+            <div class="absolute inset-0 opacity-20" style="background: radial-gradient(circle at 20% 20%, white, transparent 40%), radial-gradient(circle at 80% 80%, white, transparent 40%);"></div>
+            <div class="relative">
+                <h2 class="text-4xl md:text-5xl font-extrabold mb-4 tracking-tight">让团队知识真正流动起来</h2>
+                <p class="text-white/80 mb-8 max-w-xl mx-auto">14 天免费试用，无需信用卡，随时取消。</p>
+                <a href="#" class="inline-flex items-center gap-2 bg-white text-blue-700 font-bold px-6 py-3 rounded-xl hover:bg-blue-50 transition">
+                    立即开始 <i class="fa-solid fa-arrow-right text-sm"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+</main>
+
+<!-- ===== Footer ===== -->
+<footer class="bg-slate-900 text-slate-400">
+    <div class="max-w-[1200px] mx-auto px-8 py-16 grid md:grid-cols-5 gap-8">
+        <div class="md:col-span-2">
+            <div class="flex items-center gap-2 font-extrabold text-white text-lg mb-4">
+                <span class="w-9 h-9 rounded-xl gradient grid place-items-center font-black">L</span>
+                Lumino
+            </div>
+            <p class="text-sm leading-relaxed max-w-xs">AI 驱动的团队知识库，让知识像呼吸一样自然流动。</p>
+        </div>
+        <div>
+            <div class="text-white font-semibold mb-3 text-sm">产品</div>
+            <ul class="space-y-2 text-sm">
+                <li><a href="#" class="hover:text-white">功能</a></li>
+                <li><a href="#" class="hover:text-white">定价</a></li>
+                <li><a href="#" class="hover:text-white">更新日志</a></li>
+            </ul>
+        </div>
+        <div>
+            <div class="text-white font-semibold mb-3 text-sm">公司</div>
+            <ul class="space-y-2 text-sm">
+                <li><a href="#" class="hover:text-white">关于我们</a></li>
+                <li><a href="#" class="hover:text-white">博客</a></li>
+                <li><a href="#" class="hover:text-white">招聘</a></li>
+            </ul>
+        </div>
+        <div>
+            <div class="text-white font-semibold mb-3 text-sm">支持</div>
+            <ul class="space-y-2 text-sm">
+                <li><a href="#" class="hover:text-white">帮助中心</a></li>
+                <li><a href="#" class="hover:text-white">API 文档</a></li>
+                <li><a href="#" class="hover:text-white">状态</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="border-t border-slate-800">
+        <div class="max-w-[1200px] mx-auto px-8 py-6 flex flex-col md:flex-row items-center justify-between gap-4 text-sm">
+            <div>© 2026 Lumino. All rights reserved.</div>
+            <div class="flex gap-4">
+                <a href="#" class="hover:text-white"><i class="fa-brands fa-github"></i></a>
+                <a href="#" class="hover:text-white"><i class="fa-brands fa-twitter"></i></a>
+                <a href="#" class="hover:text-white"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // 简单的滚动入场动画
+    const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.card').forEach(el => {
+        el.classList.add('reveal');
+        io.observe(el);
+    });
+</script>
+</body>
+</html>

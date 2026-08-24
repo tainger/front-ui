@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DOODLELAB · 手绘插画风 Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        :root {
+            --paper: #FFF8F0;
+            --terra: #E07856;
+            --mustard: #E8B84B;
+            --sage: #7BA05B;
+            --ink: #3D2817;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: 'Nunito', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(224,120,86,0.06) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(123,160,91,0.06) 0%, transparent 40%);
+        }
+        .hand { font-family: 'Patrick Hand', cursive; }
+        .script { font-family: 'Caveat', cursive; }
+        /* 手绘不规则圆角 */
+        .sketch-box {
+            border: 2.5px solid var(--ink);
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            background: #fff;
+            position: relative;
+        }
+        .sketch-box.alt {
+            border-radius: 15px 225px 15px 255px / 225px 15px 255px 15px;
+        }
+        .sketch-box.tilt-l { transform: rotate(-1.2deg); }
+        .sketch-box.tilt-r { transform: rotate(1deg); }
+        .sketch-box.tilt-l:hover, .sketch-box.tilt-r:hover { transform: rotate(0) translateY(-4px); }
+        .sketch-box { transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+        .note { background: var(--mustard); }
+        .note.terra { background: #F4A78B; }
+        .note.sage { background: #B5CCA0; }
+        .note.paper { background: #fff; }
+        /* 手绘按钮 */
+        .btn-hand {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            background: var(--terra);
+            color: #fff;
+            border: 2.5px solid var(--ink);
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 18px;
+            cursor: pointer;
+            box-shadow: 4px 4px 0 var(--ink);
+            transition: transform .15s, box-shadow .15s;
+        }
+        .btn-hand:hover { transform: translate(-2px,-2px); box-shadow: 7px 7px 0 var(--ink); }
+        .btn-hand:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+        .btn-ghost {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 14px 28px;
+            background: #fff;
+            color: var(--ink);
+            border: 2.5px solid var(--ink);
+            border-radius: 15px 225px 15px 255px / 225px 15px 255px 15px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 18px;
+            box-shadow: 4px 4px 0 var(--ink);
+            transition: transform .15s, box-shadow .15s;
+        }
+        .btn-ghost:hover { transform: translate(-2px,-2px); box-shadow: 7px 7px 0 var(--ink); }
+        /* 马克笔高亮 */
+        .hl { background: linear-gradient(180deg, transparent 55%, var(--mustard) 55%, var(--mustard) 92%, transparent 92%); padding: 0 4px; }
+        .hl-terra { background: linear-gradient(180deg, transparent 55%, #F4A78B 55%, #F4A78B 92%, transparent 92%); padding: 0 4px; }
+        .underline-wave {
+            text-decoration: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='6' viewBox='0 0 40 6'%3E%3Cpath d='M0 3 Q 5 0, 10 3 T 20 3 T 30 3 T 40 3' stroke='%23E07856' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: repeat-x;
+            background-position: 0 100%;
+            background-size: 40px 6px;
+            padding-bottom: 8px;
+        }
+        .arrow-curve {
+            position: absolute;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .step-num {
+            width: 56px; height: 56px;
+            border: 3px solid var(--ink);
+            border-radius: 50% 40% 55% 45% / 45% 50% 50% 55%;
+            display: grid; place-items: center;
+            font-family: 'Caveat', cursive;
+            font-weight: 700;
+            font-size: 30px;
+            background: var(--mustard);
+            box-shadow: 3px 3px 0 var(--ink);
+        }
+        .bubble {
+            background: #fff;
+            border: 2.5px solid var(--ink);
+            border-radius: 30px;
+            position: relative;
+            padding: 20px 24px;
+        }
+        .bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -16px; left: 36px;
+            width: 24px; height: 24px;
+            background: #fff;
+            border-right: 2.5px solid var(--ink);
+            border-bottom: 2.5px solid var(--ink);
+            transform: rotate(45deg);
+        }
+        .doodle {
+            stroke: var(--ink);
+            stroke-width: 2.5;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        @keyframes wiggle { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+        .wiggle { animation: wiggle 2.2s ease-in-out infinite alternate; transform-origin: center; display: inline-block; }
+        .label {
+            font-family: 'Patrick Hand', cursive;
+            display: inline-block;
+            background: var(--ink);
+            color: var(--paper);
+            padding: 3px 12px;
+            border-radius: 6px 12px 4px 10px / 10px 4px 12px 6px;
+            font-size: 14px;
+        }
+        @media (max-width: 768px) {
+            .sketch-box.tilt-l, .sketch-box.tilt-r { transform: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== 1. Nav ===== -->
+<header class="sticky top-0 z-50" style="background: rgba(255,248,240,0.92); backdrop-filter: blur(8px); border-bottom: 2px dashed rgba(61,40,23,0.2);">
+    <nav class="max-w-[1180px] mx-auto px-8 py-4 flex items-center justify-between">
+        <a href="#" class="flex items-center gap-2 hand text-2xl font-bold">
+            <svg width="36" height="36" viewBox="0 0 40 40"><path class="doodle" d="M6 28 L 14 8 L 20 22 L 26 12 L 34 30" stroke-width="3"/><circle cx="20" cy="20" r="3" fill="#E07856" stroke="#3D2817" stroke-width="2"/></svg>
+            DOODLELAB
+        </a>
+        <div class="hidden md:flex items-center gap-7 hand text-base">
+            <a href="#how" class="hover:text-[var(--terra)]">怎么玩</a>
+            <a href="#voices" class="hover:text-[var(--terra)]">大家在说</a>
+            <a href="#join" class="hover:text-[var(--terra)]">加入</a>
+        </div>
+        <a href="#join" class="btn-hand !py-2 !px-4 !text-base">来玩 ✏️</a>
+    </nav>
+</header>
+
+<main>
+<!-- ===== 2. Hero ===== -->
+<section class="py-20 relative overflow-hidden">
+    <div class="max-w-[1180px] mx-auto px-8 grid md:grid-cols-12 gap-10 items-center">
+        <div class="md:col-span-7 relative">
+            <span class="label mb-5 inline-block">EST. 2025 · 全球 12 万创作者</span>
+            <h1 class="script text-7xl md:text-8xl font-bold leading-[0.95] mb-6">
+                放下<span class="hl-terra">完美主义</span>，<br/>
+                开始<span class="hl">动手做</span>。
+            </h1>
+            <p class="hand text-2xl mb-8 max-w-md leading-relaxed text-[var(--ink)]/80">
+                DOODLELAB 是一个让人不害怕"做得很烂"的创意学习社区。这里没有大师，只有在一起瞎画、瞎写、瞎试的人。
+            </p>
+            <div class="flex flex-wrap gap-4 items-center mb-6">
+                <a href="#join" class="btn-hand">免费加入 <i class="fa-solid fa-arrow-right"></i></a>
+                <a href="#how" class="btn-ghost">看看怎么玩</a>
+            </div>
+            <!-- 手绘箭头指向 CTA -->
+            <svg class="arrow-curve" style="top: 230px; left: 280px;" width="120" height="80" viewBox="0 0 120 80">
+                <path class="doodle" d="M10 70 Q 30 20, 80 30 Q 100 33, 110 50" />
+                <path class="doodle" d="M100 38 L 110 50 L 96 52" />
+            </svg>
+        </div>
+        <div class="md:col-span-5 relative">
+            <div class="sketch-box tilt-r p-5 note paper" style="background:#fff;">
+                <img src="https://picsum.photos/seed/doodle-hero/500/400" class="w-full rounded-lg mb-4" style="border: 2px solid var(--ink); border-radius: 20px 5px 18px 6px;" alt=""/>
+                <div class="hand text-lg">"今天画了第 30 张脸，第 30 张还是很丑，但比第 1 张好太多了。"</div>
+                <div class="script text-xl text-[var(--terra)] mt-2">— 阿橙，第 47 天</div>
+            </div>
+            <!-- 涂鸦装饰 -->
+            <svg class="wiggle absolute -top-6 -left-6" width="60" height="60" viewBox="0 0 60 60">
+                <path class="doodle" d="M30 5 L 34 22 L 52 22 L 38 33 L 44 52 L 30 40 L 16 52 L 22 33 L 8 22 L 26 22 Z" fill="#E8B84B"/>
+            </svg>
+            <svg class="absolute -bottom-4 -right-4 wiggle" width="50" height="50" viewBox="0 0 50 50">
+                <path class="doodle" d="M10 25 Q 25 5, 40 25 Q 25 45, 10 25" stroke="#7BA05B" stroke-width="3"/>
+            </svg>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 3. Features (便利贴) ===== -->
+<section class="py-20">
+    <div class="max-w-[1180px] mx-auto px-8">
+        <div class="text-center mb-14">
+            <span class="label mb-4">这里有什么</span>
+            <h2 class="script text-6xl font-bold mt-3">三件简单的事</h2>
+        </div>
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="sketch-box tilt-l p-7 note">
+                <svg width="56" height="56" viewBox="0 0 56 56" class="mb-4">
+                    <circle class="doodle" cx="28" cy="28" r="20" stroke="#E07856" stroke-width="3"/>
+                    <path class="doodle" d="M18 28 L 25 35 L 38 20" stroke="#E07856" stroke-width="3"/>
+                </svg>
+                <h3 class="hand text-2xl font-bold mb-2">每日小挑战</h3>
+                <p class="hand text-lg leading-relaxed">每天一个题目，10 分钟做完。"画一个生气的杯子""写一首关于鞋的诗"。不求好，只求做完。</p>
+            </div>
+            <div class="sketch-box p-7 note terra">
+                <svg width="56" height="56" viewBox="0 0 56 56" class="mb-4">
+                    <path class="doodle" d="M8 40 Q 20 10, 28 28 Q 36 10, 48 40" stroke="#3D2817" stroke-width="3"/>
+                    <circle cx="14" cy="44" r="3" fill="#3D2817"/>
+                    <circle cx="42" cy="44" r="3" fill="#3D2817"/>
+                </svg>
+                <h3 class="hand text-2xl font-bold mb-2">展示你的烂</h3>
+                <p class="hand text-lg leading-relaxed">晒出来才有进步。这里没人评分，只有"我也画过更烂的"的拥抱。匿名发布也行。</p>
+            </div>
+            <div class="sketch-box tilt-r p-7 note sage">
+                <svg width="56" height="56" viewBox="0 0 56 56" class="mb-4">
+                    <path class="doodle" d="M10 20 L 46 20 L 46 44 L 10 44 Z" stroke="#3D2817" stroke-width="3"/>
+                    <path class="doodle" d="M10 20 L 28 32 L 46 20" stroke="#3D2817" stroke-width="3"/>
+                </svg>
+                <h3 class="hand text-2xl font-bold mb-2">一起瞎搞</h3>
+                <p class="hand text-lg leading-relaxed">每周有人组队做点没用的东西。"用三天画一本小册子""合作写一个烂俗故事"。过程即奖励。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 4. How it works ===== -->
+<section id="how" class="py-20">
+    <div class="max-w-[1000px] mx-auto px-8">
+        <div class="text-center mb-16">
+            <span class="label mb-4">玩法</span>
+            <h2 class="script text-6xl font-bold mt-3">三步加入</h2>
+        </div>
+        <div class="grid md:grid-cols-3 gap-10 relative">
+            <!-- 连接虚线 -->
+            <svg class="hidden md:block absolute top-8 left-[15%] right-[15%] h-2 w-auto" viewBox="0 0 600 10" preserveAspectRatio="none">
+                <path class="doodle" d="M0 5 Q 150 0, 300 5 T 600 5" stroke-dasharray="2 6"/>
+            </svg>
+            <div class="text-center relative">
+                <div class="step-num mx-auto mb-5">1</div>
+                <h3 class="hand text-2xl font-bold mb-2">建个账号</h3>
+                <p class="hand text-lg leading-relaxed text-[var(--ink)]/75">30 秒，不要简历，不要作品集。要不要真名都行。</p>
+            </div>
+            <div class="text-center relative">
+                <div class="step-num mx-auto mb-5" style="background:#F4A78B;">2</div>
+                <h3 class="hand text-2xl font-bold mb-2">挑今天的题</h3>
+                <p class="hand text-lg leading-relaxed text-[var(--ink)]/75">从 5 个题目里挑一个，10 分钟做。计时一到就停。</p>
+            </div>
+            <div class="text-center relative">
+                <div class="step-num mx-auto mb-5" style="background:#B5CCA0;">3</div>
+                <h3 class="hand text-2xl font-bold mb-2">丢上去</h3>
+                <p class="hand text-lg leading-relaxed text-[var(--ink)]/75">不用修。原样发出去，看看其他人都做出了什么。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 5. Testimonials ===== -->
+<section id="voices" class="py-20">
+    <div class="max-w-[1180px] mx-auto px-8">
+        <div class="text-center mb-14">
+            <span class="label mb-4">大家在说</span>
+            <h2 class="script text-6xl font-bold mt-3">来自社区的声音</h2>
+        </div>
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="bubble">
+                <p class="hand text-lg leading-relaxed mb-3">"我十年没画过画了，来这里第 7 天画了一只能看出是猫的猫，哭了一小会儿。"</p>
+                <div class="flex items-center gap-3">
+                    <img src="https://picsum.photos/seed/d1/60/60" class="w-10 h-10 rounded-full" style="border:2px solid var(--ink); border-radius: 50% 40% 55% 45%;" alt=""/>
+                    <div>
+                        <div class="hand text-base">小满</div>
+                        <div class="script text-base text-[var(--terra)]">来了 21 天</div>
+                    </div>
+                </div>
+            </div>
+            <div class="bubble" style="transform: rotate(1deg);">
+                <p class="hand text-lg leading-relaxed mb-3">"以前写东西总要憋到完美才发，现在每天发点烂的，反而越写越顺了。"</p>
+                <div class="flex items-center gap-3">
+                    <img src="https://picsum.photos/seed/d2/60/60" class="w-10 h-10 rounded-full" style="border:2px solid var(--ink); border-radius: 50% 40% 55% 45%;" alt=""/>
+                    <div>
+                        <div class="hand text-base">老周</div>
+                        <div class="script text-base text-[var(--terra)]">来了 88 天</div>
+                    </div>
+                </div>
+            </div>
+            <div class="bubble">
+                <p class="hand text-lg leading-relaxed mb-3">"和三个不认识的人组队做了一本 12 页的烂册子，现在它躺在我书架上，比任何正经作品都让我开心。"</p>
+                <div class="flex items-center gap-3">
+                    <img src="https://picsum.photos/seed/d3/60/60" class="w-10 h-10 rounded-full" style="border:2px solid var(--ink); border-radius: 50% 40% 55% 45%;" alt=""/>
+                    <div>
+                        <div class="hand text-base">阿绿</div>
+                        <div class="script text-base text-[var(--terra)]">来了半年</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 6. CTA ===== -->
+<section id="join" class="py-20">
+    <div class="max-w-[1000px] mx-auto px-8">
+        <div class="sketch-box alt p-12 text-center note" style="background: #F4A78B;">
+            <svg class="wiggle mx-auto mb-5" width="50" height="50" viewBox="0 0 50 50">
+                <path class="doodle" d="M25 5 L 29 18 L 42 18 L 32 27 L 36 42 L 25 33 L 14 42 L 18 27 L 8 18 L 21 18 Z" fill="#E8B84B"/>
+            </svg>
+            <h2 class="script text-6xl md:text-7xl font-bold mb-4">来吧，<br/><span class="hl">瞎搞</span>一点东西。</h2>
+            <p class="hand text-2xl mb-8 text-[var(--ink)]/85">免费，永远没有"高级会员"。今天就发你的第一张烂画。</p>
+            <a href="#" class="btn-hand !text-xl !px-8 !py-4" style="background: var(--ink); color: var(--paper);">免费加入 ✏️ <i class="fa-solid fa-arrow-right"></i></a>
+            <div class="hand text-base mt-5 text-[var(--ink)]/70">已有 12 万人一起在瞎搞</div>
+        </div>
+    </div>
+</section>
+</main>
+
+<!-- ===== Footer ===== -->
+<footer class="py-12 border-t-2 border-dashed" style="border-color: rgba(61,40,23,0.25);">
+    <div class="max-w-[1180px] mx-auto px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="hand text-xl flex items-center gap-2">
+            <svg width="28" height="28" viewBox="0 0 40 40"><path class="doodle" d="M6 28 L 14 8 L 20 22 L 26 12 L 34 30" stroke-width="3"/></svg>
+            DOODLELAB
+        </div>
+        <div class="hand text-base text-[var(--ink)]/70">© 2026 · 不完美，但很真。</div>
+        <div class="flex gap-5 hand text-base">
+            <a href="#" class="hover:text-[var(--terra)]">关于</a>
+            <a href="#" class="hover:text-[var(--terra)]">联系</a>
+            <a href="#" class="hover:text-[var(--terra)]">条款</a>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

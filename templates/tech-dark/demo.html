@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SENTINEL · 科技暗黑风格 Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        :root {
+            --bg: #0A0E1A;
+            --surface: #1A1F2E;
+            --green: #00FF9D;
+            --cyan: #00D9FF;
+            --text: #E6EDF3;
+            --muted: #8B949E;
+            --red: #FF4D6D;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            background-image:
+                linear-gradient(rgba(0,255,157,0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,255,157,0.035) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .glow-text { text-shadow: 0 0 24px rgba(0,255,157,0.55); }
+        .glow-cyan { text-shadow: 0 0 24px rgba(0,217,255,0.55); color: var(--cyan); }
+        .card {
+            background: var(--surface);
+            border: 1px solid rgba(0,255,157,0.15);
+            border-radius: 8px;
+            transition: border-color .25s, box-shadow .25s, transform .25s;
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--green), transparent);
+            opacity: 0;
+            transition: opacity .25s;
+        }
+        .card:hover {
+            border-color: rgba(0,255,157,0.45);
+            box-shadow: 0 0 0 1px rgba(0,255,157,0.25), 0 0 32px rgba(0,255,157,0.12);
+            transform: translateY(-2px);
+        }
+        .card:hover::before { opacity: 1; }
+        .btn-primary {
+            background: rgba(0,255,157,0.1);
+            border: 1px solid rgba(0,255,157,0.5);
+            color: var(--green);
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            transition: all .2s;
+            cursor: pointer;
+        }
+        .btn-primary:hover {
+            background: rgba(0,255,157,0.18);
+            box-shadow: 0 0 24px rgba(0,255,157,0.3);
+        }
+        .btn-cyan {
+            background: transparent;
+            border: 1px solid rgba(0,217,255,0.4);
+            color: var(--cyan);
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all .2s;
+        }
+        .btn-cyan:hover { border-color: var(--cyan); box-shadow: 0 0 18px rgba(0,217,255,0.25); }
+        .nav-glass {
+            background: rgba(10,14,26,0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,255,157,0.1);
+        }
+        /* 终端窗口 */
+        .terminal {
+            background: #060A14;
+            border: 1px solid rgba(0,255,157,0.25);
+            border-radius: 8px;
+            box-shadow: 0 0 0 1px rgba(0,255,157,0.1), 0 24px 60px rgba(0,0,0,0.6), 0 0 80px rgba(0,255,157,0.08);
+            overflow: hidden;
+        }
+        .term-bar {
+            background: rgba(0,255,157,0.06);
+            border-bottom: 1px solid rgba(0,255,157,0.15);
+            padding: 10px 16px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .term-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .term-body {
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+        .prompt { color: var(--green); }
+        .out { color: var(--muted); }
+        .ok { color: var(--green); }
+        .warn { color: #FFB347; }
+        .err { color: var(--red); }
+        .cursor {
+            display: inline-block;
+            width: 8px; height: 16px;
+            background: var(--green);
+            vertical-align: middle;
+            animation: blink 1.1s steps(2) infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+        .log-line { font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 6px 0; border-bottom: 1px dashed rgba(0,255,157,0.06); }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 500;
+            border: 1px solid;
+        }
+        .badge-green { color: var(--green); border-color: rgba(0,255,157,0.4); background: rgba(0,255,157,0.08); }
+        .badge-cyan { color: var(--cyan); border-color: rgba(0,217,255,0.4); background: rgba(0,217,255,0.08); }
+        .num-glow { font-family: 'JetBrains Mono', monospace; color: var(--green); text-shadow: 0 0 20px rgba(0,255,157,0.5); }
+        .scanline {
+            position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.025;
+            background: repeating-linear-gradient(180deg, transparent 0, transparent 2px, rgba(255,255,255,1) 2px, rgba(255,255,255,1) 3px);
+        }
+        .feature-icon {
+            width: 40px; height: 40px;
+            border: 1px solid rgba(0,255,157,0.3);
+            border-radius: 6px;
+            display: grid; place-items: center;
+            color: var(--green);
+            font-size: 18px;
+            background: rgba(0,255,157,0.05);
+        }
+    </style>
+</head>
+<body>
+<div class="scanline"></div>
+
+<!-- ===== 1. Nav ===== -->
+<header class="nav-glass sticky top-0 z-50">
+    <nav class="max-w-[1200px] mx-auto px-8 py-4 flex items-center justify-between">
+        <a href="#" class="flex items-center gap-2 mono font-bold text-lg">
+            <span class="text-[var(--green)] glow-text">▞</span>
+            <span>SENTINEL</span><span class="text-[var(--muted)] text-sm">.dev</span>
+        </a>
+        <div class="hidden md:flex items-center gap-7 mono text-sm text-[var(--muted)]">
+            <a href="#features" class="hover:text-[var(--green)]">// 功能</a>
+            <a href="#logs" class="hover:text-[var(--green)]">// 实时流</a>
+            <a href="#stats" class="hover:text-[var(--green)]">// 数据</a>
+            <a href="#" class="hover:text-[var(--green)]">// 文档</a>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="#" class="mono text-sm text-[var(--muted)] hover:text-[var(--text)]">sign in</a>
+            <a href="#" class="btn-primary px-4 py-2 text-sm">$ install</a>
+        </div>
+    </nav>
+</header>
+
+<main>
+<!-- ===== 2. Hero ===== -->
+<section class="py-24">
+    <div class="max-w-[1200px] mx-auto px-8 grid md:grid-cols-2 gap-12 items-center">
+        <div>
+            <div class="badge badge-green mb-6"><span class="prompt">●</span> v3.2 · 现支持 Kubernetes 1.30</div>
+            <h1 class="mono text-5xl md:text-7xl font-bold leading-[1.05] mb-6 tracking-tight">
+                <span class="glow-text">观测</span>你的<br/>
+                基础设施 <span class="glow-cyan">_</span>
+            </h1>
+            <p class="text-[var(--muted)] text-lg mb-8 leading-relaxed max-w-md">
+                一个为开发者构建的可观测平台。日志、指标、链路追踪、告警——统一在一处，按你写代码的方式查询。
+            </p>
+            <div class="flex flex-wrap gap-3 mb-8">
+                <a href="#" class="btn-primary px-5 py-2.5 inline-flex items-center gap-2 text-sm">
+                    <span class="prompt">$</span> curl -sL get.sentinel.dev | sh
+                </a>
+                <a href="#" class="btn-cyan px-5 py-2.5 inline-flex items-center gap-2 text-sm">
+                    <i class="fa-regular fa-file-code"></i> 看文档
+                </a>
+            </div>
+            <div class="mono text-xs text-[var(--muted)] flex items-center gap-4">
+                <span><i class="fa-brands fa-github"></i> 18.2k stars</span>
+                <span>·</span>
+                <span>Apache 2.0</span>
+                <span>·</span>
+                <span>自部署 / SaaS</span>
+            </div>
+        </div>
+        <div class="terminal">
+            <div class="term-bar">
+                <span class="term-dot bg-red-500/70"></span>
+                <span class="term-dot bg-yellow-500/70"></span>
+                <span class="term-dot bg-green-500/70"></span>
+                <span class="mono text-xs text-[var(--muted)] ml-3">~/sentinel — bash — 80×24</span>
+            </div>
+            <div class="term-body">
+                <div><span class="prompt">➜</span> <span class="out">~</span> sentinel init --project=api-prod</div>
+                <div class="out">→ Detecting stack... <span class="ok">done</span></div>
+                <div class="out">→ Auto-instrumenting: node, postgres, redis <span class="ok">✓</span></div>
+                <div class="out">→ Tailing logs <span class="ok">[live]</span></div>
+                <div><span class="prompt">➜</span> sentinel trace POST /api/checkout</div>
+                <div class="out">  <span class="ok">200</span> <span class="warn">214ms</span> → db.query(38ms) → stripe.charge(122ms)</div>
+                <div class="out">  <span class="ok">●</span> 14 spans · 0 errors · sampled 100%</div>
+                <div><span class="prompt">➜</span> sentinel alert --latency p99>500ms</div>
+                <div class="out">  <span class="err">⚠</span> firing: api-prod p99 latency = <span class="err">842ms</span></div>
+                <div class="out">  notify: #ops-team on-call <span class="ok">✓</span></div>
+                <div><span class="prompt">➜</span> <span class="cursor"></span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 3. Live Logs ===== -->
+<section id="logs" class="py-16">
+    <div class="max-w-[1200px] mx-auto px-8">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <div class="badge badge-cyan mb-2">LIVE TAIL</div>
+                <h2 class="mono text-3xl font-bold">实时日志流 <span class="text-[var(--muted)] text-base">// 全球聚合</span></h2>
+            </div>
+            <div class="mono text-xs text-[var(--muted)]">REGION: ap-shanghai · 1.4M events/min</div>
+        </div>
+        <div class="card p-6">
+            <div class="log-line"><span class="text-[var(--muted)]">2026-08-24T09:14:22Z</span> <span class="ok">INFO</span>  api-prod  req_id=a8f3 GET /api/users <span class="ok">200</span> 12ms</div>
+            <div class="log-line"><span class="text-[var(--muted)]">2026-08-24T09:14:23Z</span> <span class="warn">WARN</span>  worker-3  queue:retry depth=842 <span class="warn">approaching limit</span></div>
+            <div class="log-line"><span class="text-[var(--muted)]">2026-08-24T09:14:23Z</span> <span class="ok">INFO</span>  db-node-1  pg.query SELECT * FROM orders WHERE... 38ms</div>
+            <div class="log-line"><span class="text-[var(--muted)]">2026-08-24T09:14:24Z</span> <span class="err">ERROR</span> api-prod  POST /api/checkout <span class="err">500</span> stripe.charge.timeout</div>
+            <div class="log-line"><span class="text-[var(--muted)]">2026-08-24T09:14:24Z</span> <span class="ok">INFO</span>  alert-runner  fired rule#42 → #ops-team</div>
+            <div class="log-line"><span class="text-[var(--muted)]">2026-08-24T09:14:25Z</span> <span class="ok">INFO</span>  api-prod  req_id=b1c9 GET /health <span class="ok">200</span> 4ms</div>
+            <div class="log-line"><span class="text-[var(--muted)]">2026-08-24T09:14:25Z</span> <span class="ok">INFO</span>  redis-2  SET cache:user:42 ex=300 ok</div>
+            <div class="log-line"><span class="text-[var(--muted)]">2026-08-24T09:14:26Z</span> <span class="ok">INFO</span>  api-prod  req_id=c4d2 POST /api/orders <span class="ok">201</span> 187ms</div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 4. Features ===== -->
+<section id="features" class="py-24">
+    <div class="max-w-[1200px] mx-auto px-8">
+        <div class="mb-14">
+            <div class="badge badge-green mb-3">CAPABILITIES</div>
+            <h2 class="mono text-4xl font-bold tracking-tight">一切可观测<span class="text-[var(--green)] glow-text">.</span></h2>
+            <p class="text-[var(--muted)] mt-3">四种信号，一个查询语言，一个仪表盘。</p>
+        </div>
+        <div class="grid md:grid-cols-2 gap-5">
+            <div class="card p-7">
+                <div class="feature-icon mb-5"><i class="fa-solid fa-terminal"></i></div>
+                <h3 class="mono text-xl font-bold mb-2">日志查询 <span class="text-[var(--green)]">[logql]</span></h3>
+                <p class="text-[var(--muted)] text-sm leading-relaxed mb-4">用类 PromQL 的语法查询日志。流式聚合、正则提取、自动关联链路。</p>
+                <div class="terminal text-xs"><div class="term-body" style="padding:12px">
+                    <div><span class="prompt">{app="api"}</span> <span class="out">|= "error"</span></div>
+                    <div class="out">  | json | rate() by (route)</div>
+                </div></div>
+            </div>
+            <div class="card p-7">
+                <div class="feature-icon mb-5"><i class="fa-solid fa-wave-square"></i></div>
+                <h3 class="mono text-xl font-bold mb-2">指标 <span class="text-[var(--cyan)]">[metrics]</span></h3>
+                <p class="text-[var(--muted)] text-sm leading-relaxed mb-4">高基数维度存储，自定义面板，异常自动检测。无需预聚合。</p>
+                <div class="mono text-xs text-[var(--muted)]">p99_latency{route="/checkout",region="sh"} = <span class="ok">214ms</span></div>
+            </div>
+            <div class="card p-7">
+                <div class="feature-icon mb-5"><i class="fa-solid fa-diagram-project"></i></div>
+                <h3 class="mono text-xl font-bold mb-2">链路追踪 <span class="text-[var(--green)]">[traces]</span></h3>
+                <p class="text-[var(--muted)] text-sm leading-relaxed mb-4">OpenTelemetry 原生，跨服务瀑布图，从日志一键跳转到 span。</p>
+                <div class="mono text-xs text-[var(--muted)]">14 spans · <span class="ok">0 errors</span> · sampled 100%</div>
+            </div>
+            <div class="card p-7">
+                <div class="feature-icon mb-5"><i class="fa-solid fa-bell"></i></div>
+                <h3 class="mono text-xl font-bold mb-2">告警 <span class="text-[var(--cyan)]">[alerts]</span></h3>
+                <p class="text-[var(--muted)] text-sm leading-relaxed mb-4">多阶段规则，降噪聚合，按值班表路由。Slack/飞书/PagerDuty。</p>
+                <div class="mono text-xs"><span class="err">●</span> firing: 2 · pending: 5 · resolved: 18</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 5. Stats ===== -->
+<section id="stats" class="py-24 border-y" style="border-color: rgba(0,255,157,0.1);">
+    <div class="max-w-[1200px] mx-auto px-8 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+        <div>
+            <div class="num-glow text-5xl font-bold mb-2">1.4M</div>
+            <div class="mono text-xs text-[var(--muted)]">events/sec</div>
+        </div>
+        <div>
+            <div class="num-glow text-5xl font-bold mb-2">42<span class="text-2xl">ms</span></div>
+            <div class="mono text-xs text-[var(--muted)]">p99 查询延迟</div>
+        </div>
+        <div>
+            <div class="num-glow text-5xl font-bold mb-2">99.98<span class="text-2xl">%</span></div>
+            <div class="mono text-xs text-[var(--muted)]">运行时间</div>
+        </div>
+        <div>
+            <div class="num-glow text-5xl font-bold mb-2">8.7<span class="text-2xl">PB</span></div>
+            <div class="mono text-xs text-[var(--muted)]">日处理量</div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 6. CTA ===== -->
+<section class="py-24">
+    <div class="max-w-[1000px] mx-auto px-8">
+        <div class="card p-12 text-center" style="background: linear-gradient(135deg, rgba(0,255,157,0.05), rgba(0,217,255,0.05));">
+            <div class="badge badge-green mb-5">GET STARTED</div>
+            <h2 class="mono text-4xl md:text-5xl font-bold mb-4 tracking-tight">
+                <span class="prompt">$</span> 让你的基础设施<br/><span class="glow-text">开口说话</span>
+            </h2>
+            <p class="text-[var(--muted)] mb-8 max-w-md mx-auto">5 分钟接入，免费层每天 50GB 日志。</p>
+            <div class="flex flex-wrap gap-3 justify-center">
+                <a href="#" class="btn-primary px-6 py-3 inline-flex items-center gap-2 text-sm">
+                    <span class="prompt">$</span> curl -sL get.sentinel.dev | sh
+                </a>
+                <a href="#" class="btn-cyan px-6 py-3 inline-flex items-center gap-2 text-sm">
+                    在线 demo <i class="fa-solid fa-arrow-right text-xs"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+</main>
+
+<!-- ===== Footer ===== -->
+<footer class="border-t py-10" style="border-color: rgba(0,255,157,0.1);">
+    <div class="max-w-[1200px] mx-auto px-8 grid md:grid-cols-4 gap-8 mono text-sm">
+        <div class="md:col-span-2">
+            <div class="text-lg font-bold mb-2"><span class="text-[var(--green)]">▞</span> SENTINEL<span class="text-[var(--muted)]">.dev</span></div>
+            <div class="text-[var(--muted)] text-xs leading-relaxed">为开发者构建的可观测平台。Apache 2.0 开源。</div>
+        </div>
+        <div>
+            <div class="text-[var(--green)] mb-3">// product</div>
+            <div class="text-[var(--muted)] space-y-2 text-xs">
+                <div>logs</div><div>metrics</div><div>traces</div><div>alerts</div>
+            </div>
+        </div>
+        <div>
+            <div class="text-[var(--green)] mb-3">// company</div>
+            <div class="text-[var(--muted)] space-y-2 text-xs">
+                <div>docs</div><div>github</div><div>blog</div><div>careers</div>
+            </div>
+        </div>
+    </div>
+    <div class="max-w-[1200px] mx-auto px-8 mt-8 pt-6 border-t mono text-xs text-[var(--muted)] flex justify-between" style="border-color: rgba(0,255,157,0.08);">
+        <div>© 2026 sentinel.dev</div>
+        <div>built with <span class="text-[var(--green)]">●</span> by engineers</div>
+    </div>
+</footer>
+
+</body>
+</html>

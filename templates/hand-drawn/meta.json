@@ -1,0 +1,13 @@
+{
+  "id": "hand-drawn",
+  "name": "手绘插画风",
+  "category": "教育生活",
+  "tags": ["手绘涂鸦", "圆润边框", "暖色系", "插画装饰", "马克笔感"],
+  "complexity": "入门",
+  "colorPalette": ["#FFF8F0", "#E07856", "#E8B84B", "#7BA05B", "#3D2817"],
+  "description": "暖米底 + 手绘涂鸦边框 + 马克笔感插画，亲切温暖，适合教育、儿童、社区、生活方式产品。",
+  "demoUrl": "/templates/hand-drawn/demo.html",
+  "screenshot": "https://picsum.photos/seed/doodle-warm/600/360",
+  "version": "1.0.0",
+  "updated": "2026-08-24"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "minimal-saas",
+  "name": "极简SaaS风格",
+  "category": "企业应用",
+  "tags": ["毛玻璃", "大圆角", "蓝紫渐变", "微交互"],
+  "complexity": "中级",
+  "colorPalette": ["#2563EB", "#7C3AED", "#F8FAFC", "#0F172A"],
+  "description": "蓝紫渐变 + 毛玻璃 + 大圆角的现代 SaaS 官网风格，适合产品官网、工具类应用、AI 产品落地页。",
+  "demoUrl": "/templates/minimal-saas/demo.html",
+  "screenshot": "https://picsum.photos/seed/saas-blue/600/360",
+  "version": "1.0.0",
+  "updated": "2026-08-24"
+}

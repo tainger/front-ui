@@ -1,0 +1,13 @@
+{
+  "id": "elegant-editorial",
+  "name": "优雅编辑风格",
+  "category": "内容媒体",
+  "tags": ["衬线字体", "大量留白", "暖色调", "杂志排版"],
+  "complexity": "中级",
+  "colorPalette": ["#1A1A1A", "#8B7355", "#F5F1EB", "#C9A875"],
+  "description": "衬线字体 + 大量留白 + 暖色米调，模仿纸质杂志的优雅感，适合内容站、出版机构、品牌故事页。",
+  "demoUrl": "/templates/elegant-editorial/demo.html",
+  "screenshot": "https://picsum.photos/seed/elegant-cream/600/360",
+  "version": "1.0.0",
+  "updated": "2026-08-24"
+}
