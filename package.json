@@ -1,0 +1,13 @@
+{
+  "name": "front-ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "设计提示词仓库 - 构建工具（数据注入 / 自动截图）",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "screenshot": "node scripts/screenshot.js"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.9.0"
+  }
+}

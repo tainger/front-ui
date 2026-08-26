@@ -1,9 +1,11 @@
 # 设计提示词仓库 · 完整技术方案
 
+> 🌐 **在线访问**：<https://front-ui-tau.vercel.app/>
+
 ## 一、项目概述
 
 ### 1.1 项目目标
-构建一个**可视化的设计提示词仓库系统**，以Markdown文件存储风格模板，通过卡片网格展示所有风格，点击卡片可查看完整的Demo网站，后端工程师可一键复制Prompt并生成同类网站。
+构建一个**可视化的设计提示词仓库系统**，以Markdown文件存储风格模板，通过卡片网格展示所有风格，点击卡片可查看完整的Demo网站，后端工程师可一键复制Prompt并生成同类网站。解决后端工程师在全栈开发过程中，在ui设计阶段，需要根据需求选择合适的风格模板，而这些模板通常存储在Markdown文件中，需要手动复制粘贴到代码中。
 
 ### 1.2 技术选型原则
 - **零依赖**：纯静态HTML/CSS/JS，无需构建工具
@@ -134,8 +136,13 @@ function showDetail(templateId) {
 
 #### 方案A：构建脚本（推荐）
 ```bash
-# scripts/build.js
+# scripts/build.js —— 注入模板数据到 index.html
 node scripts/build.js
+
+# scripts/screenshot.js —— 用系统 Chrome 给每个模板生成真实预览图
+# 首次需安装：npm install
+npm run screenshot
+# 生成的 preview.png 会被 build.js 优先注入，替代 picsum 占位图
 ```
 
 ```javascript
@@ -407,16 +414,15 @@ git push
 - [ ] meta.json 所有字段完整
 - [ ] prompt.md 包含视觉规范和生成指令
 - [ ] demo.html 可正常打开且响应式
-- [ ] 截图使用 picsum.photos 占位
+- [ ] 已运行 `npm run screenshot` 生成 preview.png 真实截图
 - [ ] 颜色搭配符合该风格特征
 - [ ] 代码通过 W3C 验证
 
 ### 8.2 未来扩展方向
-1. **自动截图**：使用 Puppeteer 自动生成模板截图
-2. **版本管理**：记录每个模板的更新历史
-3. **收藏功能**：用户收藏喜欢的风格
-4. **AI对话**：在详情页直接与AI交互生成
-5. **多语言**：prompt.md 支持中英文
+1. **版本管理**：记录每个模板的更新历史
+2. **收藏功能**：用户收藏喜欢的风格
+3. **AI对话**：在详情页直接与AI交互生成
+4. **多语言**：prompt.md 支持中英文
 
 ---
 

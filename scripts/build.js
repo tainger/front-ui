@@ -21,6 +21,11 @@ function collect() {
     const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
     meta.promptUrl = `/templates/${dir}/prompt.md`;
     meta.demoUrl = `/templates/${dir}/demo.html`;
+    // 优先使用本地真实截图（由 scripts/screenshot.js 生成），fallback 到 meta.json 的 picsum 占位
+    const previewPath = path.join(base, 'preview.png');
+    if (fs.existsSync(previewPath)) {
+      meta.screenshot = `/templates/${dir}/preview.png`;
+    }
     return meta;
   }).filter(Boolean);
 }
