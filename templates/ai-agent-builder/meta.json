@@ -1,0 +1,13 @@
+{
+  "id": "ai-agent-builder",
+  "name": "AI智能体编排风格",
+  "category": "后台·编排",
+  "tags": ["流程画布", "节点连线", "属性面板", "可视化编排"],
+  "complexity": "高级",
+  "colorPalette": ["#F1F5F9", "#FFFFFF", "#6366F1", "#0F172A"],
+  "description": "浅灰画布 + 节点卡片 + SVG 连线 + 右侧属性面板 + 测试对话条的智能体可视化编排风格，适合 AI agent builder、工作流编排、低代码自动化后台。",
+  "demoUrl": "/templates/ai-agent-builder/demo.html",
+  "screenshot": "https://picsum.photos/seed/nexus-studio/600/360",
+  "version": "1.0.0",
+  "updated": "2026-08-26"
+}

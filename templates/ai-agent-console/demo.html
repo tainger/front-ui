@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS Console · AI控制台总览 Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bg:#F8FAFC;
+      --panel:#FFFFFF;
+      --border:#E2E8F0;
+      --accent:#7C3AED;
+      --accent-soft:#F5F3FF;
+      --ink:#0F172A;
+      --muted:#64748B;
+      --soft:#94A3B8;
+      --green:#10B981;
+      --green-soft:#ECFDF5;
+      --amber:#F59E0B;
+      --red:#EF4444;
+    }
+    *{ box-sizing:border-box; }
+    html,body{ margin:0; height:100%; }
+    body{
+      font-family:'Inter',-apple-system,system-ui,sans-serif;
+      background:var(--bg);
+      color:var(--ink);
+      -webkit-font-smoothing:antialiased;
+    }
+    .mono{ font-family:'JetBrains Mono',monospace; font-feature-settings:"tnum"; }
+
+    /* === 应用外壳 === */
+    .app-shell{ display:flex; height:100vh; overflow:hidden; }
+    .sidebar{
+      width:240px; flex-shrink:0; height:100vh; background:var(--panel);
+      border-right:1px solid var(--border); display:flex; flex-direction:column;
+      position:relative; z-index:30;
+    }
+    .main-col{ flex:1; display:flex; flex-direction:column; min-width:0; height:100vh; }
+    .topbar{
+      height:64px; flex-shrink:0; background:var(--panel);
+      border-bottom:1px solid var(--border); display:flex; align-items:center;
+      padding:0 24px; gap:16px;
+    }
+    .main-scroll{ flex:1; overflow-y:auto; padding:24px; }
+    .main-scroll::-webkit-scrollbar{ width:8px; }
+    .main-scroll::-webkit-scrollbar-thumb{ background:#CBD5E1; border-radius:4px; }
+    .main-scroll::-webkit-scrollbar-track{ background:transparent; }
+
+    /* === 卡片 === */
+    .card{
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:12px;
+      box-shadow:0 1px 3px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
+    }
+
+    /* === 导航项 === */
+    .nav-item{
+      display:flex; align-items:center; gap:12px; padding:10px 14px;
+      border-radius:8px; color:var(--muted); font-size:14px; font-weight:500;
+      cursor:pointer; position:relative; transition:background .18s ease, color .18s ease;
+    }
+    .nav-item i{ width:18px; text-align:center; font-size:15px; }
+    .nav-item:hover{ background:var(--accent-soft); color:var(--accent); }
+    .nav-item.active{
+      background:var(--accent); color:#fff;
+    }
+    .nav-item.active::before{
+      content:""; position:absolute; left:-16px; top:50%; transform:translateY(-50%);
+      width:3px; height:20px; background:var(--accent); border-radius:2px;
+    }
+    .nav-item .nav-badge{
+      margin-left:auto; background:var(--accent-soft); color:var(--accent);
+      font-size:11px; font-weight:600; padding:1px 7px; border-radius:999px;
+    }
+    .nav-item.active .nav-badge{ background:rgba(255,255,255,.22); color:#fff; }
+
+    /* === KPI 卡 === */
+    .kpi-card{
+      background:var(--panel); border:1px solid var(--border); border-radius:12px;
+      padding:18px; transition:border-color .2s ease;
+      box-shadow:0 1px 3px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
+    }
+    .kpi-card:hover{ border-color:var(--accent); }
+    .kpi-icon{
+      width:38px; height:38px; border-radius:10px; background:var(--accent-soft);
+      color:var(--accent); display:flex; align-items:center; justify-content:center;
+      font-size:16px;
+    }
+    .trend-up{ color:var(--green); }
+    .trend-down{ color:var(--red); }
+    .trend-neutral{ color:var(--muted); }
+
+    /* === sparkline 动画 === */
+    .spark-path{
+      stroke-dasharray:300; stroke-dashoffset:300;
+      animation:dash 1.2s ease-out forwards;
+    }
+    @keyframes dash{ to{ stroke-dashoffset:0; } }
+
+    /* === 趋势图 === */
+    .trend-fill{ fill:rgba(124,58,237,.10); }
+    .trend-line{ fill:none; stroke:var(--accent); stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round; }
+    .trend-line-prev{ fill:none; stroke:#CBD5E1; stroke-width:1.5; stroke-dasharray:5 5; stroke-linejoin:round; }
+    .trend-grid{ stroke:#EEF2F7; stroke-width:1; }
+    .trend-dot{ fill:#fff; stroke:var(--accent); stroke-width:2; }
+
+    /* === 状态点 === */
+    .status-dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:8px; vertical-align:middle; }
+    .status-running{ background:var(--green); position:relative; }
+    .status-running::after{
+      content:""; position:absolute; inset:-4px; border-radius:50%;
+      background:var(--green); opacity:.35; animation:pulse 2s ease-out infinite;
+    }
+    @keyframes pulse{
+      0%{ transform:scale(.6); opacity:.5; }
+      100%{ transform:scale(1.8); opacity:0; }
+    }
+    .status-paused{ background:var(--soft); }
+    .status-error{ background:var(--red); }
+
+    /* === 表格 === */
+    .agent-table{ width:100%; border-collapse:collapse; }
+    .agent-table thead th{
+      text-align:left; font-size:12px; font-weight:600; color:var(--muted);
+      text-transform:uppercase; letter-spacing:.04em; padding:12px 16px;
+      border-bottom:1px solid var(--border); background:#FAFBFC;
+    }
+    .agent-table tbody td{
+      padding:14px 16px; font-size:14px; border-bottom:1px solid var(--border);
+      transition:background .18s ease;
+    }
+    .agent-table tbody tr:last-child td{ border-bottom:none; }
+    .agent-table tbody tr:hover td{ background:var(--accent-soft); }
+    .agent-table tbody td.num{ font-family:'JetBrains Mono',monospace; text-align:right; font-weight:500; }
+
+    /* === chip === */
+    .chip{
+      display:inline-flex; align-items:center; gap:4px; padding:2px 8px;
+      border-radius:999px; font-size:11px; font-weight:500;
+      background:var(--accent-soft); color:var(--accent);
+    }
+
+    /* === 星级 === */
+    .star-on{ color:var(--accent); }
+    .star-off{ color:#E2E8F0; }
+
+    /* === 搜索框 === */
+    .search-box{
+      display:flex; align-items:center; gap:8px; background:#F1F5F9;
+      border:1px solid transparent; border-radius:8px; padding:7px 12px;
+      width:320px; max-width:100%; transition:border-color .18s, background .18s;
+    }
+    .search-box:focus-within{ background:#fff; border-color:var(--accent); }
+    .search-box input{
+      border:none; outline:none; background:transparent; flex:1; font-size:13px; color:var(--ink);
+    }
+    .kbd{
+      font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--soft);
+      background:#fff; border:1px solid var(--border); border-radius:4px; padding:1px 5px;
+    }
+
+    .icon-btn{
+      width:36px; height:36px; border-radius:8px; display:flex; align-items:center;
+      justify-content:center; color:var(--muted); cursor:pointer; position:relative;
+      transition:background .18s, color .18s;
+    }
+    .icon-btn:hover{ background:var(--accent-soft); color:var(--accent); }
+    .badge-dot{
+      position:absolute; top:6px; right:6px; min-width:15px; height:15px; padding:0 4px;
+      background:var(--accent); color:#fff; font-size:10px; font-weight:600;
+      border-radius:999px; display:flex; align-items:center; justify-content:center;
+      border:2px solid #fff;
+    }
+
+    /* === 移动端：sidebar 收起为图标条 === */
+    @media (max-width:768px){
+      .sidebar{ width:60px; }
+      .sidebar .nav-label, .sidebar .nav-badge, .sidebar .user-meta, .sidebar .logo-text{ display:none; }
+      .sidebar .nav-item{ justify-content:center; padding:12px 0; }
+      .sidebar .nav-item.active::before{ display:none; }
+      .sidebar .user-card{ justify-content:center; }
+      .kpi-grid{ grid-template-columns:repeat(2,1fr) !important; }
+      .search-box{ width:auto; }
+      .topbar{ padding:0 12px; gap:8px; }
+      .main-scroll{ padding:16px; }
+    }
+    @media (max-width:520px){
+      .kpi-grid{ grid-template-columns:1fr !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ============ 左侧 Sidebar ============ -->
+    <aside class="sidebar">
+      <!-- Logo -->
+      <div style="height:64px; display:flex; align-items:center; gap:10px; padding:0 20px; border-bottom:1px solid var(--border);">
+        <span style="color:var(--accent); font-size:20px; font-weight:800;">◆</span>
+        <span class="logo-text" style="font-size:17px; font-weight:700; letter-spacing:-.01em;">NEXUS</span>
+        <span class="logo-text" style="font-size:11px; color:var(--soft); font-weight:500; margin-top:3px;">Console</span>
+      </div>
+
+      <!-- 导航 -->
+      <nav style="flex:1; padding:16px; display:flex; flex-direction:column; gap:4px; overflow-y:auto;">
+        <div style="font-size:11px; font-weight:600; color:var(--soft); text-transform:uppercase; letter-spacing:.06em; padding:6px 14px 6px; margin-top:4px;" class="nav-label">工作台</div>
+        <a class="nav-item active"><i class="fa-solid fa-gauge-high"></i><span class="nav-label">概览</span></a>
+        <a class="nav-item"><i class="fa-solid fa-robot"></i><span class="nav-label">智能体</span><span class="nav-badge">24</span></a>
+        <a class="nav-item"><i class="fa-solid fa-book-open"></i><span class="nav-label">知识库</span></a>
+        <a class="nav-item"><i class="fa-solid fa-comments"></i><span class="nav-label">会话</span><span class="nav-badge">3</span></a>
+        <div style="font-size:11px; font-weight:600; color:var(--soft); text-transform:uppercase; letter-spacing:.06em; padding:6px 14px 6px; margin-top:12px;" class="nav-label">系统</div>
+        <a class="nav-item"><i class="fa-solid fa-chart-line"></i><span class="nav-label">分析</span></a>
+        <a class="nav-item"><i class="fa-solid fa-gear"></i><span class="nav-label">设置</span></a>
+      </nav>
+
+      <!-- 底部用户卡 -->
+      <div class="user-card" style="padding:14px; border-top:1px solid var(--border); display:flex; align-items:center; gap:10px;">
+        <img src="https://picsum.photos/seed/nexus-admin/64/64" alt="管理员头像" style="width:34px; height:34px; border-radius:8px; object-fit:cover; flex-shrink:0;" />
+        <div class="user-meta" style="flex:1; min-width:0;">
+          <div style="font-size:13px; font-weight:600; color:var(--ink); line-height:1.2;">林安然</div>
+          <div style="font-size:11px; color:var(--soft); line-height:1.2;">管理员</div>
+        </div>
+        <i class="fa-solid fa-arrow-right-from-bracket user-meta" style="color:var(--soft); cursor:pointer; font-size:13px;" title="退出登录"></i>
+      </div>
+    </aside>
+
+    <!-- ============ 右列 ============ -->
+    <div class="main-col">
+
+      <!-- ============ 顶 Topbar ============ -->
+      <header class="topbar">
+        <!-- 面包屑 -->
+        <nav style="display:flex; align-items:center; gap:8px; font-size:13px; flex-shrink:0;">
+          <span style="color:var(--soft);">控制台</span>
+          <i class="fa-solid fa-chevron-right" style="font-size:9px; color:var(--soft);"></i>
+          <span style="color:var(--ink); font-weight:600;">总览</span>
+        </nav>
+
+        <!-- 搜索 -->
+        <div style="flex:1; display:flex; justify-content:center;">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass" style="color:var(--soft); font-size:13px;"></i>
+            <input type="text" placeholder="搜索智能体、会话…" />
+            <span class="kbd">⌘K</span>
+          </div>
+        </div>
+
+        <!-- 右侧 -->
+        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+          <div class="icon-btn" title="通知">
+            <i class="fa-solid fa-bell" style="font-size:15px;"></i>
+            <span class="badge-dot">3</span>
+          </div>
+          <div class="icon-btn" title="帮助"><i class="fa-regular fa-circle-question" style="font-size:16px;"></i></div>
+          <div style="width:1px; height:24px; background:var(--border); margin:0 6px;"></div>
+          <img src="https://picsum.photos/seed/nexus-topbar-user/64/64" alt="头像" style="width:30px; height:30px; border-radius:8px; object-fit:cover; cursor:pointer;" />
+        </div>
+      </header>
+
+      <!-- ============ 主区 ============ -->
+      <main class="main-scroll">
+        <div style="display:flex; flex-direction:column; gap:20px; max-width:1240px; margin:0 auto;">
+
+          <!-- 1. 页标题 -->
+          <section style="display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+            <div>
+              <h1 style="font-size:26px; font-weight:700; letter-spacing:-.02em; margin:0;">总览</h1>
+              <p style="font-size:13px; color:var(--muted); margin:4px 0 0;">今日实时数据 · 最后同步于 14:32</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button style="display:flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--border); border-radius:8px; padding:8px 12px; font-size:13px; color:var(--ink); cursor:pointer;">
+                <i class="fa-regular fa-calendar" style="color:var(--muted); font-size:13px;"></i>
+                <span>近 7 天</span>
+                <i class="fa-solid fa-chevron-down" style="color:var(--soft); font-size:10px;"></i>
+              </button>
+              <button style="display:flex; align-items:center; gap:8px; background:var(--accent); color:#fff; border:none; border-radius:8px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer;">
+                <i class="fa-solid fa-arrow-down-to-bracket" style="font-size:12px;"></i>导出
+              </button>
+            </div>
+          </section>
+
+          <!-- 2. KPI 卡片行 -->
+          <section class="kpi-grid" style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px;">
+
+            <!-- KPI 1 智能体总数 -->
+            <div class="kpi-card">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+                <div class="kpi-icon"><i class="fa-solid fa-robot"></i></div>
+                <span class="trend-neutral" style="font-size:12px; font-weight:600;"><i class="fa-solid fa-minus" style="font-size:9px;"></i> +2 本周</span>
+              </div>
+              <div class="mono" style="font-size:30px; font-weight:700; line-height:1; color:var(--ink);">24</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:4px;">智能体总数</div>
+              <svg viewBox="0 0 100 32" preserveAspectRatio="none" style="width:100%; height:32px; margin-top:10px; display:block;">
+                <path class="spark-path" d="M 0 28 L 17 20 L 33 24 L 50 16 L 67 20 L 83 12 L 100 4" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+              </svg>
+            </div>
+
+            <!-- KPI 2 今日调用 -->
+            <div class="kpi-card">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+                <div class="kpi-icon"><i class="fa-solid fa-bolt"></i></div>
+                <span class="trend-up" style="font-size:12px; font-weight:600;"><i class="fa-solid fa-arrow-trend-up" style="font-size:11px;"></i> +12%</span>
+              </div>
+              <div class="mono" style="font-size:30px; font-weight:700; line-height:1; color:var(--ink);">18.2<span style="font-size:18px; color:var(--muted); font-weight:600;">k</span></div>
+              <div style="font-size:12px; color:var(--muted); margin-top:4px;">今日调用次数</div>
+              <svg viewBox="0 0 100 32" preserveAspectRatio="none" style="width:100%; height:32px; margin-top:10px; display:block;">
+                <path class="spark-path" d="M 0 25 L 17 23 L 33 28 L 50 20 L 67 15 L 83 10 L 100 4" fill="none" stroke="#10B981" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+              </svg>
+            </div>
+
+            <!-- KPI 3 平均延迟 -->
+            <div class="kpi-card">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+                <div class="kpi-icon"><i class="fa-solid fa-stopwatch"></i></div>
+                <span class="trend-up" style="font-size:12px; font-weight:600;"><i class="fa-solid fa-arrow-trend-down" style="font-size:11px;"></i> -8%</span>
+              </div>
+              <div class="mono" style="font-size:30px; font-weight:700; line-height:1; color:var(--ink);">1.4<span style="font-size:18px; color:var(--muted); font-weight:600;">s</span></div>
+              <div style="font-size:12px; color:var(--muted); margin-top:4px;">平均响应延迟</div>
+              <svg viewBox="0 0 100 32" preserveAspectRatio="none" style="width:100%; height:32px; margin-top:10px; display:block;">
+                <path class="spark-path" d="M 0 8 L 17 12 L 33 4 L 50 16 L 67 20 L 83 24 L 100 28" fill="none" stroke="#10B981" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+              </svg>
+            </div>
+
+            <!-- KPI 4 成功率 -->
+            <div class="kpi-card">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+                <div class="kpi-icon"><i class="fa-solid fa-circle-check"></i></div>
+                <span class="trend-up" style="font-size:12px; font-weight:600;"><i class="fa-solid fa-arrow-trend-up" style="font-size:11px;"></i> +0.3%</span>
+              </div>
+              <div class="mono" style="font-size:30px; font-weight:700; line-height:1; color:var(--ink);">98.7<span style="font-size:18px; color:var(--muted); font-weight:600;">%</span></div>
+              <div style="font-size:12px; color:var(--muted); margin-top:4px;">调用成功率</div>
+              <svg viewBox="0 0 100 32" preserveAspectRatio="none" style="width:100%; height:32px; margin-top:10px; display:block;">
+                <path class="spark-path" d="M 0 24 L 17 16 L 33 28 L 50 12 L 67 8 L 83 16 L 100 4" fill="none" stroke="#10B981" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+              </svg>
+            </div>
+
+          </section>
+
+          <!-- 3. 调用量趋势图 -->
+          <section class="card" style="padding:20px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+              <div>
+                <h2 style="font-size:15px; font-weight:600; margin:0;">近 7 日调用量</h2>
+                <p style="font-size:12px; color:var(--muted); margin:2px 0 0;">8/20 – 8/26 · 单位：次</p>
+              </div>
+              <div style="display:flex; align-items:center; gap:16px; font-size:12px;">
+                <span style="display:flex; align-items:center; gap:6px; color:var(--ink); font-weight:500;">
+                  <span style="width:14px; height:2px; background:var(--accent); border-radius:2px; display:inline-block;"></span>本周
+                </span>
+                <span style="display:flex; align-items:center; gap:6px; color:var(--muted);">
+                  <span style="width:14px; height:2px; background:#CBD5E1; display:inline-block; border-top:2px dashed #CBD5E1; height:0;"></span>上周
+                </span>
+              </div>
+            </div>
+
+            <!-- 纯 SVG 折线图 -->
+            <div style="width:100%; overflow-x:auto;">
+              <svg viewBox="0 0 720 290" style="width:100%; min-width:560px; height:auto; display:block;">
+                <!-- Y 轴网格线 + 刻度 -->
+                <g class="trend-grid">
+                  <line x1="60" y1="20" x2="700" y2="20" />
+                  <line x1="60" y1="75" x2="700" y2="75" />
+                  <line x1="60" y1="130" x2="700" y2="130" />
+                  <line x1="60" y1="185" x2="700" y2="185" />
+                  <line x1="60" y1="240" x2="700" y2="240" />
+                </g>
+                <g font-family="JetBrains Mono, monospace" font-size="10" fill="#94A3B8" text-anchor="end">
+                  <text x="52" y="24">4k</text>
+                  <text x="52" y="79">3k</text>
+                  <text x="52" y="134">2k</text>
+                  <text x="52" y="189">1k</text>
+                  <text x="52" y="244">0</text>
+                </g>
+
+                <!-- X 轴基准线 -->
+                <line x1="60" y1="240" x2="700" y2="240" stroke="#E2E8F0" stroke-width="1.5" />
+
+                <!-- 上周（虚线灰） -->
+                <path class="trend-line-prev" d="M 60 130 L 167 119 L 273 97 L 380 91 L 487 80 L 593 69 L 700 53" />
+
+                <!-- 本周填充区 -->
+                <path class="trend-fill" d="M 60 119 L 167 86 L 273 108 L 380 64 L 487 75 L 593 42 L 700 31 L 700 240 L 60 240 Z" />
+
+                <!-- 本周折线 -->
+                <path class="trend-line" d="M 60 119 L 167 86 L 273 108 L 380 64 L 487 75 L 593 42 L 700 31" />
+
+                <!-- 节点 + 高亮今天 -->
+                <circle cx="60" cy="119" r="3" class="trend-dot" />
+                <circle cx="167" cy="86" r="3" class="trend-dot" />
+                <circle cx="273" cy="108" r="3" class="trend-dot" />
+                <circle cx="380" cy="64" r="3" class="trend-dot" />
+                <circle cx="487" cy="75" r="3" class="trend-dot" />
+                <circle cx="593" cy="42" r="3" class="trend-dot" />
+                <circle cx="700" cy="31" r="5" fill="#7C3AED" stroke="#fff" stroke-width="2" />
+
+                <!-- 今天标注 -->
+                <g font-family="Inter, sans-serif">
+                  <rect x="668" y="6" width="56" height="20" rx="5" fill="#7C3AED" />
+                  <text x="696" y="20" font-size="11" font-weight="600" fill="#fff" text-anchor="middle">3,820</text>
+                </g>
+
+                <!-- X 轴日期 -->
+                <g font-family="JetBrains Mono, monospace" font-size="10" fill="#94A3B8" text-anchor="middle">
+                  <text x="60" y="262">8/20</text>
+                  <text x="167" y="262">8/21</text>
+                  <text x="273" y="262">8/22</text>
+                  <text x="380" y="262">8/23</text>
+                  <text x="487" y="262">8/24</text>
+                  <text x="593" y="262">8/25</text>
+                  <text x="700" y="262" fill="#7C3AED" font-weight="600">8/26</text>
+                </g>
+              </svg>
+            </div>
+          </section>
+
+          <!-- 4. 智能体状态表格 -->
+          <section class="card" style="padding:20px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+              <h2 style="font-size:15px; font-weight:600; margin:0;">智能体状态</h2>
+              <a href="#" style="font-size:12px; color:var(--accent); font-weight:600; text-decoration:none; display:flex; align-items:center; gap:4px;">查看全部 <i class="fa-solid fa-arrow-right" style="font-size:10px;"></i></a>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="agent-table">
+                <thead>
+                  <tr>
+                    <th>名称</th>
+                    <th>类型</th>
+                    <th>状态</th>
+                    <th style="text-align:right;">今日调用</th>
+                    <th>最近活动</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="font-weight:600; color:var(--ink);"><i class="fa-solid fa-headset" style="color:var(--accent); margin-right:8px;"></i>客服助手</td>
+                    <td><span class="chip"><i class="fa-solid fa-comments" style="font-size:9px;"></i>对话型</span></td>
+                    <td><span class="status-dot status-running"></span><span style="font-size:13px; color:var(--green); font-weight:500;">运行中</span></td>
+                    <td class="num">6,840</td>
+                    <td style="color:var(--muted); font-size:13px;">3 分钟前</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600; color:var(--ink);"><i class="fa-solid fa-list-check" style="color:var(--accent); margin-right:8px;"></i>工单分拣</td>
+                    <td><span class="chip"><i class="fa-solid fa-wand-magic-sparkles" style="font-size:9px;"></i>流程型</span></td>
+                    <td><span class="status-dot status-running"></span><span style="font-size:13px; color:var(--green); font-weight:500;">运行中</span></td>
+                    <td class="num">4,210</td>
+                    <td style="color:var(--muted); font-size:13px;">12 分钟前</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600; color:var(--ink);"><i class="fa-solid fa-database" style="color:var(--accent); margin-right:8px;"></i>数据查询</td>
+                    <td><span class="chip"><i class="fa-solid fa-magnifying-glass" style="font-size:9px;"></i>检索型</span></td>
+                    <td><span class="status-dot status-running"></span><span style="font-size:13px; color:var(--green); font-weight:500;">运行中</span></td>
+                    <td class="num">3,156</td>
+                    <td style="color:var(--muted); font-size:13px;">28 分钟前</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600; color:var(--ink);"><i class="fa-solid fa-file-lines" style="color:var(--accent); margin-right:8px;"></i>报表生成</td>
+                    <td><span class="chip"><i class="fa-solid fa-chart-pie" style="font-size:9px;"></i>分析型</span></td>
+                    <td><span class="status-dot status-paused"></span><span style="font-size:13px; color:var(--muted); font-weight:500;">已暂停</span></td>
+                    <td class="num" style="color:var(--soft);">—</td>
+                    <td style="color:var(--muted); font-size:13px;">2 小时前</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600; color:var(--ink);"><i class="fa-solid fa-envelope" style="color:var(--accent); margin-right:8px;"></i>邮件起草</td>
+                    <td><span class="chip"><i class="fa-solid fa-pen-nib" style="font-size:9px;"></i>生成型</span></td>
+                    <td><span class="status-dot status-error"></span><span style="font-size:13px; color:var(--red); font-weight:500;">异常</span></td>
+                    <td class="num">1,932</td>
+                    <td style="color:var(--red); font-size:13px;">需处理 · 45 分钟前</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 5. 最近会话列表 -->
+          <section class="card" style="padding:20px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+              <h2 style="font-size:15px; font-weight:600; margin:0;">最近会话</h2>
+              <a href="#" style="font-size:12px; color:var(--accent); font-weight:600; text-decoration:none; display:flex; align-items:center; gap:4px;">查看全部 <i class="fa-solid fa-arrow-right" style="font-size:10px;"></i></a>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+
+              <!-- 会话 1 -->
+              <div style="display:flex; align-items:center; gap:14px; padding:12px; border-radius:8px; transition:background .18s;" onmouseover="this.style.background='#F5F3FF'" onmouseout="this.style.background='transparent'">
+                <img src="https://picsum.photos/seed/nexus-user-1/64/64" alt="用户" style="width:40px; height:40px; border-radius:50%; object-fit:cover; flex-shrink:0;" />
+                <div style="flex:1; min-width:0;">
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span style="font-size:14px; font-weight:600; color:var(--ink);">陈思琪</span>
+                    <span class="chip"><i class="fa-solid fa-headset" style="font-size:9px;"></i>客服助手</span>
+                    <span style="font-size:11px; color:var(--soft);">·</span>
+                    <span style="font-size:12px; color:var(--muted);">5 分钟前</span>
+                  </div>
+                  <div style="font-size:13px; color:var(--muted); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">订单 #20847 物流异常，已自动升级至人工客服并通知主管。</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:2px; flex-shrink:0;">
+                  <i class="fa-solid fa-star star-on" style="font-size:13px;"></i>
+                  <i class="fa-solid fa-star star-on" style="font-size:13px;"></i>
+                  <i class="fa-solid fa-star star-on" style="font-size:13px;"></i>
+                  <i class="fa-solid fa-star star-on" style="font-size:13px;"></i>
+                  <i class="fa-solid fa-star star-on" style="font-size:13px;"></i>
+                </div>
+              </div>
+
+              <!-- 会话 2 -->
+              <div style="display:flex; align-items:center; gap:14px; padding:12px; border-radius:8px; transition:background .18s;" onmouseover="this.style.background='#F5F3FF'" onmouseout="this.style.background='transparent'">
+                <img src="https://picsum.photos/seed/nexus-user-2/64/64" alt="用户" style="width:40px; height:40px; border-radius:50%; object-fit:cover; flex-shrink:0;" />
+                <div style="flex:1; min-width:0;">
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span style="font-size:14px; font-weight:600; color:var(--ink);">王志远</span>
+                    <span class="chip"><i class="fa-solid fa-list-check" style="font-size:9px;"></i>工单分拣</span>
+                    <span style="font-size:11px; color:var(--soft);">·</span>
+                    <span style="font-size:12px; color:var(--muted);">18 分钟前</span>
+                  </div>
+                  <div style="font-size:13px; color:var(--muted); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">新工单 32 条自动分类完成，其中 4 条紧急工单已派单。</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:2px; flex-shrink:0;">
+                  <i class="fa-solid fa-star star-on" style="font-size:13px;"></i>
+                  <i class="fa-solid fa-star star-on" style="font-size:13px;"></i>
+                  <i class="fa-solid fa-star star-on" style="font-size:13px;"></i>
+                  <i class="fa-solid fa-star star-on" style="font-size:13px;"></i>
+                  <i class="fa-solid fa-star star-off" style="font-size:13px;"></i>
+                </div>
+              </div>
+
+              <!-- 会话 3 -->
+              <div style="display:flex; align-items:center; gap:14px; padding:12px; border-radius:8px; transition:background .18s;" onmouseover="this.style.background='#F5F3FF'" onmouseout="this.style.background='transparent'">
+                <img src="https://picsum.photos/seed/nexus-user-3/64/64" alt="用户" style="width:40px; height:40px; border-radius:50%; object-fit:cover; flex-shrink:0;" />
+                <div style="flex:1; min-width:0;">
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span style="font-size:14px; font-weight:600; color:var(--ink);">李婉清</span>
+                    <span class="chip"><i class="fa-solid fa-database" style="font-size:9px;"></i>数据查询</span>
+                    <span style="font-size:11px; color:var(--soft);">·</span>
+                    <span style="font-size:12px; color:var(--muted);">36 分钟前</span>
+                  </div>
+                  <div style="font-size:13px; color:var(--muted); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">查询 8 月华东区销售明细，已返回汇总表与三张趋势图。</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:2px; flex-shrink:0;">
+                  <i class="fa-solid fa-star star-on" style="font-size:13px;"></i>
+                  <i class="fa-solid fa-star star-on" style="font-size:13px;"></i>
+                  <i class="fa-solid fa-star star-on" style="font-size:13px;"></i>
+                  <i class="fa-solid fa-star star-on" style="font-size:13px;"></i>
+                  <i class="fa-solid fa-star star-off" style="font-size:13px;"></i>
+                </div>
+              </div>
+
+              <!-- 会话 4 -->
+              <div style="display:flex; align-items:center; gap:14px; padding:12px; border-radius:8px; transition:background .18s;" onmouseover="this.style.background='#F5F3FF'" onmouseout="this.style.background='transparent'">
+                <img src="https://picsum.photos/seed/nexus-user-4/64/64" alt="用户" style="width:40px; height:40px; border-radius:50%; object-fit:cover; flex-shrink:0;" />
+                <div style="flex:1; min-width:0;">
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span style="font-size:14px; font-weight:600; color:var(--ink);">赵明轩</span>
+                    <span class="chip"><i class="fa-solid fa-pen-nib" style="font-size:9px;"></i>邮件起草</span>
+                    <span style="font-size:11px; color:var(--soft);">·</span>
+                    <span style="font-size:12px; color:var(--muted);">1 小时前</span>
+                  </div>
+                  <div style="font-size:13px; color:var(--muted); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">起草 Q3 供应商答谢邮件，已生成 2 版供选择并校对术语。</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:2px; flex-shrink:0;">
+                  <i class="fa-solid fa-star star-on" style="font-size:13px;"></i>
+                  <i class="fa-solid fa-star star-on" style="font-size:13px;"></i>
+                  <i class="fa-solid fa-star star-on" style="font-size:13px;"></i>
+                  <i class="fa-solid fa-star star-off" style="font-size:13px;"></i>
+                  <i class="fa-solid fa-star star-off" style="font-size:13px;"></i>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+        </div>
+      </main>
+
+    </div>
+  </div>
+</body>
+</html>

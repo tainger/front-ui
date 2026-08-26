@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS Observability · AI会话监控 Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root { --bg:#0B1120; --panel:#1E293B; --panel-2:#172033; --border:#334155; --blue:#3B82F6; --green:#10B981; --amber:#F59E0B; --red:#EF4444; --text:#E2E8F0; --muted:#94A3B8; --soft:#64748B; }
+    * { box-sizing:border-box; } html,body { margin:0; height:100%; }
+    body { font-family:'Inter',-apple-system,system-ui,sans-serif; background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; }
+    .mono { font-family:'JetBrains Mono',monospace; }
+
+    /* App shell */
+    .app-shell { display:flex; height:100vh; overflow:hidden; }
+    .sidebar { width:240px; flex-shrink:0; background:var(--panel-2); border-right:1px solid var(--border); display:flex; flex-direction:column; }
+    .main-wrap { flex:1; display:flex; flex-direction:column; min-width:0; }
+    .topbar { height:56px; flex-shrink:0; background:var(--panel); border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 20px; gap:16px; }
+    .main-content { flex:1; display:flex; gap:14px; padding:14px; min-height:0; overflow:hidden; }
+
+    /* Panels */
+    .panel { background:var(--panel); border:1px solid var(--border); border-radius:10px; }
+    .conv-list-panel { width:340px; flex-shrink:0; display:flex; flex-direction:column; overflow:hidden; }
+    .conv-detail-panel { flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden; }
+
+    /* Sidebar nav */
+    .nav-item { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:8px; color:var(--muted); font-size:14px; cursor:pointer; transition:all .15s; border-left:2px solid transparent; }
+    .nav-item:hover { background:rgba(148,163,184,.06); color:var(--text); }
+    .nav-item.active { background:rgba(59,130,246,.12); color:#60A5FA; border-left:2px solid var(--blue); }
+
+    /* Conversation row */
+    .conv-row { padding:11px 12px; border-radius:8px; cursor:pointer; transition:background .15s; border-left:3px solid transparent; }
+    .conv-row:hover { background:rgba(148,163,184,.05); }
+    .conv-row.active { background:rgba(59,130,246,.10); border-left-color:var(--blue); }
+
+    /* Conversation bubbles */
+    .bubble-user { background:var(--panel-2); border:1px solid var(--border); color:var(--text); border-radius:14px 14px 4px 14px; padding:10px 14px; max-width:78%; margin-left:auto; }
+    .bubble-agent { background:rgba(59,130,246,.10); border:1px solid rgba(59,130,246,.35); color:var(--text); border-radius:14px 14px 14px 4px; padding:10px 14px; max-width:78%; }
+    .msg-meta { max-width:78%; }
+
+    /* Token bar */
+    .token-bar { height:4px; background:rgba(148,163,184,.15); border-radius:2px; overflow:hidden; }
+    .token-bar > span { display:block; height:100%; background:linear-gradient(90deg, var(--blue), var(--green)); border-radius:2px; }
+
+    /* Refresh spin on hover */
+    .refresh-btn { transition:all .15s; }
+    .refresh-btn:hover { background:rgba(59,130,246,.12); color:#60A5FA; border-color:rgba(59,130,246,.4); }
+    .refresh-btn:hover i { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* Pulsing live dot */
+    .pulse-dot { width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 0 0 rgba(16,185,129,.6); animation: pulse 2s infinite; display:inline-block; }
+    @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(16,185,129,.6);} 70% { box-shadow:0 0 0 7px rgba(16,185,129,0);} 100% { box-shadow:0 0 0 0 rgba(16,185,129,0);} }
+
+    /* Topic tag */
+    .topic-tag { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:999px; background:rgba(148,163,184,.08); border:1px solid rgba(148,163,184,.15); color:var(--muted); transition:all .15s; cursor:default; line-height:1.2; }
+    .topic-tag:hover { background:rgba(59,130,246,.12); color:#60A5FA; border-color:rgba(59,130,246,.4); }
+    .topic-tag.t-blue { color:#60A5FA; background:rgba(59,130,246,.10); border-color:rgba(59,130,246,.3); }
+    .topic-tag.t-green { color:#34D399; background:rgba(16,185,129,.10); border-color:rgba(16,185,129,.3); }
+    .topic-tag.t-amber { color:#FBBF24; background:rgba(245,158,11,.10); border-color:rgba(245,158,11,.3); }
+
+    /* Agent tag */
+    .agent-tag { display:inline-block; font-size:10px; padding:1px 6px; border-radius:4px; background:rgba(59,130,246,.15); color:#60A5FA; border:1px solid rgba(59,130,246,.3); }
+
+    /* Scrollbars */
+    .scroll-y { overflow-y:auto; }
+    .scroll-y::-webkit-scrollbar { width:6px; height:6px; }
+    .scroll-y::-webkit-scrollbar-thumb { background:rgba(148,163,184,.2); border-radius:3px; }
+    .scroll-y::-webkit-scrollbar-thumb:hover { background:rgba(148,163,184,.35); }
+    .scroll-y::-webkit-scrollbar-track { background:transparent; }
+
+    /* Mobile back btn (hidden on desktop) */
+    .mobile-back { display:none; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .sidebar { display:none; }
+      .main-content { flex-direction:column; padding:8px; gap:8px; }
+      .conv-list-panel { width:100%; flex:1; }
+      .conv-detail-panel { display:none; }
+      .conv-detail-panel.show-mobile { display:flex; position:fixed; inset:0; z-index:60; border-radius:0; border:none; }
+      .mobile-back { display:inline-flex; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ============ Sidebar ============ -->
+  <aside class="sidebar" aria-label="侧边导航">
+    <div class="flex items-center gap-2.5 px-5 h-14 border-b border-[#334155]">
+      <span class="text-[#3B82F6] text-lg font-bold">◆</span>
+      <span class="font-extrabold text-base tracking-tight">NEXUS</span>
+      <span class="mono text-[10px] text-[#64748B] border border-[#334155] rounded px-1.5 py-0.5 ml-1">obs</span>
+    </div>
+    <nav class="flex-1 px-3 py-4 space-y-1" aria-label="主导航">
+      <a class="nav-item" href="#"><i class="fa-solid fa-chart-line w-5 text-center"></i><span>概览</span></a>
+      <a class="nav-item" href="#"><i class="fa-solid fa-robot w-5 text-center"></i><span>智能体</span></a>
+      <a class="nav-item" href="#"><i class="fa-solid fa-book w-5 text-center"></i><span>知识库</span></a>
+      <a class="nav-item" href="#"><i class="fa-solid fa-comments w-5 text-center"></i><span>会话</span></a>
+      <a class="nav-item active" href="#"><i class="fa-solid fa-gauge-high w-5 text-center"></i><span>分析</span></a>
+      <a class="nav-item" href="#"><i class="fa-solid fa-gear w-5 text-center"></i><span>设置</span></a>
+    </nav>
+    <div class="m-3 p-3 rounded-lg border border-[#334155] bg-[#0B1120] flex items-center gap-2.5">
+      <img src="https://picsum.photos/seed/admin-liyun/80" class="w-9 h-9 rounded-full" alt="管理员头像" />
+      <div class="min-w-0 flex-1">
+        <div class="text-sm font-medium truncate">李运维</div>
+        <div class="text-[11px] text-[#64748B]">管理员 · Admin</div>
+      </div>
+      <i class="fa-solid fa-ellipsis-vertical text-[#64748B] text-xs"></i>
+    </div>
+  </aside>
+
+  <!-- ============ Main wrap ============ -->
+  <div class="main-wrap">
+
+    <!-- Topbar -->
+    <header class="topbar" aria-label="顶栏">
+      <div class="flex items-center gap-2 text-sm">
+        <span class="text-[#64748B]">分析</span>
+        <i class="fa-solid fa-angle-right text-[10px] text-[#475569]"></i>
+        <span class="text-[#E2E8F0] font-medium">会话监控</span>
+      </div>
+      <div class="ml-auto flex items-center gap-1 bg-[#0B1120] border border-[#334155] rounded-lg p-1">
+        <button class="px-3 py-1 text-xs rounded-md text-[#94A3B8] hover:text-[#E2E8F0] transition">近1小时</button>
+        <button class="px-3 py-1 text-xs rounded-md bg-[#3B82F6] text-white">近24小时</button>
+        <button class="px-3 py-1 text-xs rounded-md text-[#94A3B8] hover:text-[#E2E8F0] transition">近7天</button>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-1.5 text-xs text-[#94A3B8]">
+          <span class="pulse-dot"></span><span class="mono">live</span>
+        </div>
+        <button class="refresh-btn w-8 h-8 rounded-lg border border-[#334155] text-[#94A3B8] flex items-center justify-center" aria-label="刷新">
+          <i class="fa-solid fa-rotate-right text-sm"></i>
+        </button>
+        <img src="https://picsum.photos/seed/admin-liyun/80" class="w-8 h-8 rounded-full border border-[#334155]" alt="用户头像" />
+      </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="main-content">
+
+      <!-- ===== LEFT: Conversation list ===== -->
+      <section class="panel conv-list-panel" aria-label="会话列表">
+        <div class="px-4 py-3 border-b border-[#334155] flex items-center justify-between">
+          <div class="flex items-baseline gap-2">
+            <h2 class="text-sm font-semibold">会话</h2>
+            <span class="mono text-xs text-[#64748B]">(1,284)</span>
+          </div>
+          <button class="text-[#94A3B8] hover:text-[#60A5FA] text-xs transition" aria-label="筛选"><i class="fa-solid fa-sliders"></i></button>
+        </div>
+        <div class="px-3 py-2 border-b border-[#334155]">
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#64748B]"></i>
+            <input type="text" placeholder="搜索会话 / 用户 / agent" class="w-full bg-[#0B1120] border border-[#334155] rounded-lg pl-7 pr-3 py-1.5 text-xs text-[#E2E8F0] placeholder-[#64748B] focus:outline-none focus:border-[#3B82F6]" />
+          </div>
+        </div>
+        <div class="scroll-y flex-1 px-2 py-2 space-y-1" id="conv-list">
+
+          <!-- 1 active -->
+          <div class="conv-row active" data-conv="1">
+            <div class="flex items-start gap-2.5">
+              <img src="https://picsum.photos/seed/user-wangzh/80" class="w-8 h-8 rounded-full flex-shrink-0" alt="" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-medium truncate">王梓涵</span>
+                  <span class="mono text-[10px] text-[#64748B] flex-shrink-0">2分钟前</span>
+                </div>
+                <span class="agent-tag mono mt-0.5">SupportBot</span>
+                <p class="text-xs text-[#94A3B8] truncate mt-1">如何申请会员退款？</p>
+                <div class="flex items-center justify-between mt-1.5">
+                  <span class="text-[10px] text-[#94A3B8]"><i class="fa-solid fa-star text-[#F59E0B]"></i> <span class="mono">4.8</span>/5</span>
+                  <span class="mono text-[10px] text-[#64748B]">1,284 tok</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2 -->
+          <div class="conv-row" data-conv="2">
+            <div class="flex items-start gap-2.5">
+              <img src="https://picsum.photos/seed/user-lijunh/80" class="w-8 h-8 rounded-full flex-shrink-0" alt="" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-medium truncate">李俊豪</span>
+                  <span class="mono text-[10px] text-[#64748B] flex-shrink-0">8分钟前</span>
+                </div>
+                <span class="agent-tag mono mt-0.5">FAQBot</span>
+                <p class="text-xs text-[#94A3B8] truncate mt-1">密码忘记怎么办？</p>
+                <div class="flex items-center justify-between mt-1.5">
+                  <span class="text-[10px] text-[#94A3B8]"><i class="fa-solid fa-star text-[#F59E0B]"></i> <span class="mono">4.2</span>/5</span>
+                  <span class="mono text-[10px] text-[#64748B]">892 tok</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 -->
+          <div class="conv-row" data-conv="3">
+            <div class="flex items-start gap-2.5">
+              <img src="https://picsum.photos/seed/user-zhangyux/80" class="w-8 h-8 rounded-full flex-shrink-0" alt="" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-medium truncate">张雨欣</span>
+                  <span class="mono text-[10px] text-[#64748B] flex-shrink-0">15分钟前</span>
+                </div>
+                <span class="agent-tag mono mt-0.5">OrderBot</span>
+                <p class="text-xs text-[#94A3B8] truncate mt-1">查询订单物流进度</p>
+                <div class="flex items-center justify-between mt-1.5">
+                  <span class="text-[10px] text-[#94A3B8]"><i class="fa-solid fa-star text-[#F59E0B]"></i> <span class="mono">4.5</span>/5</span>
+                  <span class="mono text-[10px] text-[#64748B]">1,520 tok</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 -->
+          <div class="conv-row" data-conv="4">
+            <div class="flex items-start gap-2.5">
+              <img src="https://picsum.photos/seed/user-chensiq/80" class="w-8 h-8 rounded-full flex-shrink-0" alt="" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-medium truncate">陈思琪</span>
+                  <span class="mono text-[10px] text-[#64748B] flex-shrink-0">32分钟前</span>
+                </div>
+                <span class="agent-tag mono mt-0.5">SupportBot</span>
+                <p class="text-xs text-[#94A3B8] truncate mt-1">积分兑换规则咨询</p>
+                <div class="flex items-center justify-between mt-1.5">
+                  <span class="text-[10px] text-[#94A3B8]"><i class="fa-solid fa-star text-[#F59E0B]"></i> <span class="mono">3.9</span>/5</span>
+                  <span class="mono text-[10px] text-[#64748B]">1,108 tok</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5 -->
+          <div class="conv-row" data-conv="5">
+            <div class="flex items-start gap-2.5">
+              <img src="https://picsum.photos/seed/user-liuzix/80" class="w-8 h-8 rounded-full flex-shrink-0" alt="" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-medium truncate">刘子轩</span>
+                  <span class="mono text-[10px] text-[#64748B] flex-shrink-0">1小时前</span>
+                </div>
+                <span class="agent-tag mono mt-0.5">BillingBot</span>
+                <p class="text-xs text-[#94A3B8] truncate mt-1">账户扣款异常申诉</p>
+                <div class="flex items-center justify-between mt-1.5">
+                  <span class="text-[10px] text-[#94A3B8]"><i class="fa-solid fa-star text-[#F59E0B]"></i> <span class="mono">4.7</span>/5</span>
+                  <span class="mono text-[10px] text-[#64748B]">2,340 tok</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6 -->
+          <div class="conv-row" data-conv="6">
+            <div class="flex items-start gap-2.5">
+              <img src="https://picsum.photos/seed/user-huangym/80" class="w-8 h-8 rounded-full flex-shrink-0" alt="" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-medium truncate">黄一鸣</span>
+                  <span class="mono text-[10px] text-[#64748B] flex-shrink-0">2小时前</span>
+                </div>
+                <span class="agent-tag mono mt-0.5">FAQBot</span>
+                <p class="text-xs text-[#94A3B8] truncate mt-1">如何修改绑定手机号</p>
+                <div class="flex items-center justify-between mt-1.5">
+                  <span class="text-[10px] text-[#94A3B8]"><i class="fa-solid fa-star text-[#F59E0B]"></i> <span class="mono">4.1</span>/5</span>
+                  <span class="mono text-[10px] text-[#64748B]">768 tok</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7 -->
+          <div class="conv-row" data-conv="7">
+            <div class="flex items-start gap-2.5">
+              <img src="https://picsum.photos/seed/user-zhouming/80" class="w-8 h-8 rounded-full flex-shrink-0" alt="" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-medium truncate">周明</span>
+                  <span class="mono text-[10px] text-[#64748B] flex-shrink-0">3小时前</span>
+                </div>
+                <span class="agent-tag mono mt-0.5">OrderBot</span>
+                <p class="text-xs text-[#94A3B8] truncate mt-1">订单取消与退款流程</p>
+                <div class="flex items-center justify-between mt-1.5">
+                  <span class="text-[10px] text-[#94A3B8]"><i class="fa-solid fa-star text-[#F59E0B]"></i> <span class="mono">4.4</span>/5</span>
+                  <span class="mono text-[10px] text-[#64748B]">1,640 tok</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ===== RIGHT: Detail ===== -->
+      <section class="panel conv-detail-panel" id="conv-detail" aria-label="会话详情">
+
+        <!-- detail header -->
+        <div class="px-4 py-3 border-b border-[#334155] flex items-center gap-3">
+          <button class="mobile-back items-center gap-1.5 text-xs text-[#94A3B8] hover:text-[#60A5FA]" id="back-btn">
+            <i class="fa-solid fa-arrow-left"></i><span>返回</span>
+          </button>
+          <img src="https://picsum.photos/seed/user-wangzh/80" class="w-9 h-9 rounded-full" alt="" />
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-semibold">王梓涵</span>
+              <span class="agent-tag mono">SupportBot</span>
+            </div>
+            <div class="mono text-[11px] text-[#64748B] mt-0.5">conv_8a3f2c · 开始 14:32:08 · 持续 2m 14s</div>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-md bg-[#10B981]/12 text-[#34D399] border border-[#10B981]/30">
+            <i class="fa-solid fa-check-circle"></i> 已完成
+          </span>
+        </div>
+
+        <!-- conversation body -->
+        <div class="scroll-y flex-1 px-4 py-4 space-y-3">
+
+          <!-- msg 1 user -->
+          <div>
+            <div class="bubble-user text-sm">我昨天开通的年度会员，今天想退款，怎么操作？</div>
+            <div class="msg-meta flex items-center gap-3 mt-1.5 ml-auto">
+              <span class="text-[10px] text-[#94A3B8] whitespace-nowrap"><i class="fa-solid fa-star text-[#F59E0B]"></i> <span class="mono">4.8</span>/5</span>
+              <span class="mono text-[10px] text-[#64748B] whitespace-nowrap">tokens: 48</span>
+              <div class="token-bar flex-1"><span style="width:12%"></span></div>
+            </div>
+          </div>
+
+          <!-- msg 2 agent -->
+          <div>
+            <div class="bubble-agent text-sm">您好梓涵！很抱歉让您考虑退款。年度会员可在 7 个工作日内通过『订单中心 → 我的会员 → 申请退款』入口提交，预计 1-3 个工作日原路退回到账。需要我直接帮您打开退款入口吗？</div>
+            <div class="msg-meta flex items-center gap-3 mt-1.5">
+              <span class="text-[10px] text-[#94A3B8] whitespace-nowrap"><i class="fa-solid fa-star text-[#F59E0B]"></i> <span class="mono">4.9</span>/5</span>
+              <span class="mono text-[10px] text-[#64748B] whitespace-nowrap">tokens: 312</span>
+              <div class="token-bar flex-1"><span style="width:78%"></span></div>
+            </div>
+          </div>
+
+          <!-- msg 3 user -->
+          <div>
+            <div class="bubble-user text-sm">那退款会扣手续费吗？</div>
+            <div class="msg-meta flex items-center gap-3 mt-1.5 ml-auto">
+              <span class="text-[10px] text-[#94A3B8] whitespace-nowrap"><i class="fa-solid fa-star text-[#F59E0B]"></i> <span class="mono">4.6</span>/5</span>
+              <span class="mono text-[10px] text-[#64748B] whitespace-nowrap">tokens: 36</span>
+              <div class="token-bar flex-1"><span style="width:9%"></span></div>
+            </div>
+          </div>
+
+          <!-- msg 4 agent -->
+          <div>
+            <div class="bubble-agent text-sm">开通 30 天内全额退款无手续费；超过 30 天按日折算退还未使用部分，手续费 5%。您的会员昨天开通，符合全额退款条件，0 手续费。</div>
+            <div class="msg-meta flex items-center gap-3 mt-1.5">
+              <span class="text-[10px] text-[#94A3B8] whitespace-nowrap"><i class="fa-solid fa-star text-[#F59E0B]"></i> <span class="mono">4.7</span>/5</span>
+              <span class="mono text-[10px] text-[#64748B] whitespace-nowrap">tokens: 256</span>
+              <div class="token-bar flex-1"><span style="width:64%"></span></div>
+            </div>
+          </div>
+
+          <!-- msg 5 user -->
+          <div>
+            <div class="bubble-user text-sm">好的，我去试试。谢谢！</div>
+            <div class="msg-meta flex items-center gap-3 mt-1.5 ml-auto">
+              <span class="text-[10px] text-[#94A3B8] whitespace-nowrap"><i class="fa-solid fa-star text-[#F59E0B]"></i> <span class="mono">4.9</span>/5</span>
+              <span class="mono text-[10px] text-[#64748B] whitespace-nowrap">tokens: 24</span>
+              <div class="token-bar flex-1"><span style="width:6%"></span></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- footer: trend + topics -->
+        <div class="border-t border-[#334155] grid grid-cols-1 md:grid-cols-2">
+
+          <!-- trend -->
+          <div class="p-4 border-b md:border-b-0 md:border-r border-[#334155]">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-semibold text-[#94A3B8]">评分趋势 · 近 50 会话平均</h3>
+              <span class="mono text-[10px] text-[#64748B]">avg score</span>
+            </div>
+            <div class="flex items-end gap-4">
+              <div class="flex-shrink-0">
+                <div class="mono text-3xl font-bold text-[#34D399] leading-none">4.7</div>
+                <div class="text-[10px] text-[#64748B] mt-1">/5.0 当前</div>
+              </div>
+              <svg viewBox="0 0 300 80" class="flex-1" preserveAspectRatio="none" style="height:60px" role="img" aria-label="评分趋势折线图">
+                <defs>
+                  <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.4"/>
+                    <stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <line x1="0" y1="16" x2="300" y2="16" stroke="#334155" stroke-width="0.5" stroke-dasharray="3 3" opacity="0.6"/>
+                <line x1="0" y1="48" x2="300" y2="48" stroke="#334155" stroke-width="0.5" stroke-dasharray="3 3" opacity="0.4"/>
+                <path d="M10,80 L10,56 L35,40 L61,48 L86,32 L112,40 L137,24 L163,32 L188,16 L214,40 L239,24 L265,32 L290,24 L290,80 Z" fill="url(#areaGrad)"/>
+                <polyline points="10,56 35,40 61,48 86,32 112,40 137,24 163,32 188,16 214,40 239,24 265,32 290,24" fill="none" stroke="#3B82F6" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+                <circle cx="290" cy="24" r="6" fill="#10B981" opacity="0.25"/>
+                <circle cx="290" cy="24" r="3" fill="#10B981"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- topics -->
+          <div class="p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-semibold text-[#94A3B8]">热门 topic · 标签云</h3>
+              <span class="mono text-[10px] text-[#64748B]">top 12</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 items-center">
+              <span class="topic-tag t-blue" style="font-size:16px">退款 <span class="mono" style="font-size:10px">28</span></span>
+              <span class="topic-tag t-green" style="font-size:14px">账户 <span class="mono" style="font-size:10px">22</span></span>
+              <span class="topic-tag" style="font-size:13px">密码 <span class="mono" style="font-size:10px">19</span></span>
+              <span class="topic-tag t-amber" style="font-size:13px">积分 <span class="mono" style="font-size:10px">17</span></span>
+              <span class="topic-tag t-blue" style="font-size:12px">物流 <span class="mono" style="font-size:10px">15</span></span>
+              <span class="topic-tag" style="font-size:12px">订单 <span class="mono" style="font-size:10px">14</span></span>
+              <span class="topic-tag t-green" style="font-size:11px">会员 <span class="mono" style="font-size:9px">12</span></span>
+              <span class="topic-tag" style="font-size:11px">发票 <span class="mono" style="font-size:9px">10</span></span>
+              <span class="topic-tag" style="font-size:11px">充值 <span class="mono" style="font-size:9px">9</span></span>
+              <span class="topic-tag t-amber" style="font-size:10px">登录异常 <span class="mono" style="font-size:9px">5</span></span>
+              <span class="topic-tag" style="font-size:10px">注销账户 <span class="mono" style="font-size:9px">4</span></span>
+              <span class="topic-tag t-green" style="font-size:10px">邀请奖励 <span class="mono" style="font-size:9px">3</span></span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  // 会话列表点击：选中态切换 + 移动端切到详情
+  document.querySelectorAll('.conv-row').forEach(function(row) {
+    row.addEventListener('click', function() {
+      document.querySelectorAll('.conv-row').forEach(function(r) { r.classList.remove('active'); });
+      row.classList.add('active');
+      if (window.innerWidth <= 900) {
+        document.getElementById('conv-detail').classList.add('show-mobile');
+      }
+    });
+  });
+  // 移动端返回
+  document.getElementById('back-btn').addEventListener('click', function() {
+    document.getElementById('conv-detail').classList.remove('show-mobile');
+  });
+</script>
+
+</body>
+</html>

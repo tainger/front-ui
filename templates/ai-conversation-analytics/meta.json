@@ -1,0 +1,13 @@
+{
+  "id": "ai-conversation-analytics",
+  "name": "AI会话监控分析风格",
+  "category": "后台·监控",
+  "tags": ["深色observability", "会话详情", "质量评分", "数据可视化"],
+  "complexity": "高级",
+  "colorPalette": ["#0B1120", "#1E293B", "#3B82F6", "#10B981"],
+  "description": "深蓝黑 observability 风 + 会话列表 + 会话详情面板（对话气泡+质量评分+token消耗）+ 评分趋势图的会话监控后台，适合 AI 会话分析、智能体监控、可观测性 dashboard。",
+  "demoUrl": "/templates/ai-conversation-analytics/demo.html",
+  "screenshot": "https://picsum.photos/seed/nexus-obs/600/360",
+  "version": "1.0.0",
+  "updated": "2026-08-26"
+}

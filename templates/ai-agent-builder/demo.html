@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS Studio · AI智能体编排 Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root { --bg:#F1F5F9; --panel:#FFFFFF; --canvas:#F1F5F9; --border:#E2E8F0; --accent:#6366F1; --accent-soft:#EEF2FF; --ink:#0F172A; --muted:#64748B; --soft:#94A3B8; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; height:100%; }
+    body { font-family:'Inter',-apple-system,system-ui,sans-serif; background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased; }
+    .mono { font-family:'JetBrains Mono',monospace; }
+
+    /* ===== App Shell ===== */
+    .app { display:flex; height:100vh; overflow:hidden; }
+    .sidebar { width:240px; flex-shrink:0; background:var(--panel); border-right:1px solid var(--border); display:flex; flex-direction:column; }
+    .main-col { flex:1; display:flex; flex-direction:column; min-width:0; }
+    .topbar { height:56px; flex-shrink:0; background:var(--panel); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; padding:0 16px; }
+    .content { flex:1; display:flex; min-height:0; }
+    .node-lib { width:200px; flex-shrink:0; background:var(--panel); border-right:1px solid var(--border); overflow-y:auto; }
+    .canvas-wrap { flex:1; min-width:0; position:relative; overflow:hidden; }
+    .canvas-scroll { position:absolute; inset:0; overflow:auto; }
+    .canvas { position:relative; width:680px; height:700px; min-width:680px; background-color:var(--canvas); background-image:radial-gradient(circle,#CBD5E1 1px,transparent 1.5px); background-size:22px 22px; }
+    .props-panel { width:320px; flex-shrink:0; background:var(--panel); border-left:1px solid var(--border); overflow-y:auto; }
+
+    /* ===== Sidebar nav ===== */
+    .nav-item { display:flex; align-items:center; gap:10px; padding:9px 12px; margin:1px 8px; border-radius:8px; color:var(--muted); font-size:14px; font-weight:500; cursor:pointer; }
+    .nav-item:hover { background:#F1F5F9; color:var(--ink); }
+    .nav-item.active { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+    .nav-item i { width:16px; text-align:center; font-size:14px; }
+
+    /* ===== Node card ===== */
+    .node { position:absolute; width:168px; background:var(--panel); border:1px solid var(--border); border-radius:12px; box-shadow:0 1px 2px rgba(15,23,42,.05); cursor:grab; transition:transform .2s, box-shadow .2s, border-color .2s; }
+    .node:hover { transform:translateY(-2px); box-shadow:0 10px 22px rgba(15,23,42,.10); border-color:#CBD5E1; }
+    .node.selected { border-color:var(--accent); box-shadow:0 0 0 3px rgba(99,102,241,.18), 0 10px 24px rgba(99,102,241,.20); }
+    .node-head { display:flex; align-items:center; gap:9px; padding:10px 12px 8px; }
+    .node-icon { width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; }
+    .node-name { font-size:13px; font-weight:600; color:var(--ink); line-height:1.2; }
+    .node-type { font-size:10px; color:var(--soft); text-transform:uppercase; letter-spacing:.05em; margin-top:1px; }
+    .node-ports { display:flex; justify-content:space-between; padding:0 12px 9px; }
+    .port { width:7px; height:7px; border-radius:50%; background:#CBD5E1; }
+    .ic-amber { background:#FEF3C7; color:#D97706; }
+    .ic-indigo { background:var(--accent-soft); color:var(--accent); }
+    .ic-emerald { background:#D1FAE5; color:#059669; }
+    .ic-violet { background:#EDE9FE; color:#7C3AED; }
+    .ic-sky { background:#E0F2FE; color:#0284C7; }
+
+    /* ===== Node library ===== */
+    .lib-title { font-size:11px; font-weight:700; color:var(--soft); text-transform:uppercase; letter-spacing:.07em; padding:14px 14px 6px; }
+    details > summary { list-style:none; cursor:pointer; }
+    details > summary::-webkit-details-marker { display:none; }
+    .cat { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; padding:8px 14px; display:flex; align-items:center; justify-content:space-between; }
+    .cat .chev { transition:transform .2s; color:var(--soft); }
+    details[open] .cat .chev { transform:rotate(90deg); }
+    .lib-item { display:flex; align-items:center; gap:9px; padding:7px 14px; font-size:13px; color:var(--ink); cursor:grab; transition:background .15s, transform .15s; }
+    .lib-item:hover { background:var(--accent-soft); transform:translateX(2px); }
+    .lib-item .li-ic { width:22px; height:22px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:11px; flex-shrink:0; }
+
+    /* ===== Properties panel ===== */
+    .prop-head { padding:14px 16px; border-bottom:1px solid var(--border); background:linear-gradient(180deg,#FAFBFF,#fff); }
+    .prop-section { padding:14px 16px; border-bottom:1px solid var(--border); }
+    .prop-label { font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:7px; }
+    .prop-input,.prop-select,.prop-area { width:100%; border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-size:13px; font-family:inherit; background:#fff; color:var(--ink); }
+    .prop-input:focus,.prop-select:focus,.prop-area:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(99,102,241,.14); }
+    .prop-area { resize:vertical; min-height:80px; line-height:1.5; }
+    .tool-check { display:flex; align-items:center; gap:9px; padding:7px 8px; border-radius:8px; font-size:13px; cursor:pointer; }
+    .tool-check:hover { background:#F8FAFC; }
+    .tool-check input { accent-color:var(--accent); width:15px; height:15px; }
+    .tool-check .tk-ic { width:20px; text-align:center; color:var(--soft); font-size:12px; }
+    .range-wrap { display:flex; align-items:center; gap:10px; }
+    input[type=range] { flex:1; accent-color:var(--accent); }
+    .range-val { font-size:12px; font-weight:600; color:var(--accent); background:var(--accent-soft); padding:2px 8px; border-radius:6px; min-width:40px; text-align:center; }
+
+    /* ===== Test bar ===== */
+    .test-bar { position:absolute; left:16px; right:16px; bottom:16px; background:var(--panel); border:1px solid var(--border); border-radius:12px; box-shadow:0 14px 34px rgba(15,23,42,.14); z-index:20; overflow:hidden; }
+    .test-input-row { display:flex; align-items:center; gap:8px; padding:9px 12px; }
+    .test-input { flex:1; border:none; outline:none; font-size:13px; font-family:inherit; background:transparent; color:var(--ink); }
+    .test-input::placeholder { color:var(--soft); }
+    .test-msgs { display:none; flex-direction:column; gap:10px; padding:12px; border-top:1px solid var(--border); max-height:200px; overflow-y:auto; background:#F8FAFC; }
+    .test-bar.expanded .test-msgs { display:flex; }
+    .msg { max-width:82%; padding:8px 11px; border-radius:11px; font-size:12.5px; line-height:1.5; }
+    .msg.user { align-self:flex-end; background:var(--accent); color:#fff; border-bottom-right-radius:3px; }
+    .msg.bot { align-self:flex-start; background:var(--panel); border:1px solid var(--border); border-bottom-left-radius:3px; }
+    .msg .role { font-size:10px; opacity:.65; margin-bottom:2px; text-transform:uppercase; letter-spacing:.04em; }
+
+    /* ===== Flow lines ===== */
+    .flow-base { fill:none; stroke:#CBD5E1; stroke-width:2; }
+    .flow-line { fill:none; stroke:var(--accent); stroke-width:2; stroke-dasharray:6 6; animation:flow 1s linear infinite; opacity:.9; }
+    @keyframes flow { to { stroke-dashoffset:-12; } }
+
+    /* ===== Buttons / avatar ===== */
+    .btn { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; border:1px solid transparent; transition:all .15s; white-space:nowrap; }
+    .btn-primary { background:var(--accent); color:#fff; }
+    .btn-primary:hover { background:#4F46E5; }
+    .btn-ghost { background:var(--panel); color:var(--ink); border-color:var(--border); }
+    .btn-ghost:hover { border-color:#CBD5E1; background:#F8FAFC; }
+    .icon-btn { width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; border-radius:8px; color:var(--muted); cursor:pointer; background:transparent; border:none; }
+    .icon-btn:hover { background:#F1F5F9; color:var(--ink); }
+    .avatar { width:30px; height:30px; border-radius:50%; object-fit:cover; }
+
+    .breadcrumb-input { background:transparent; border:1px solid transparent; border-radius:6px; padding:3px 7px; font-size:14px; font-weight:600; color:var(--ink); font-family:inherit; }
+    .breadcrumb-input:hover { border-color:var(--border); }
+    .breadcrumb-input:focus { outline:none; border-color:var(--accent); background:#fff; }
+
+    .backdrop { display:none; position:fixed; inset:0; background:rgba(15,23,42,.4); z-index:40; }
+    .backdrop.show { display:block; }
+
+    /* ===== Responsive ===== */
+    @media (max-width:1023px) {
+      .sidebar { position:fixed; inset:0 auto 0 0; z-index:50; transform:translateX(-100%); transition:transform .25s; }
+      .sidebar.open { transform:translateX(0); }
+      .node-lib { display:none; }
+      .content { flex-direction:column; }
+      .props-panel { width:100%; border-left:none; border-top:1px solid var(--border); max-height:42vh; }
+      .canvas { min-width:680px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ===== Sidebar ===== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="flex items-center gap-2 px-4" style="height:56px; border-bottom:1px solid var(--border);">
+        <span style="color:var(--accent); font-size:18px;">◆</span>
+        <span class="font-extrabold tracking-tight" style="font-size:16px;">NEXUS</span>
+        <span class="mono" style="font-size:10px; color:var(--soft); margin-left:auto;">v1.4</span>
+      </div>
+      <nav class="flex-1 py-2 overflow-y-auto">
+        <div class="nav-item"><i class="fa-solid fa-grip"></i><span>概览</span></div>
+        <div class="nav-item"><i class="fa-solid fa-robot"></i><span>智能体</span></div>
+        <div class="nav-item"><i class="fa-solid fa-book"></i><span>知识库</span></div>
+        <div class="nav-item"><i class="fa-solid fa-comments"></i><span>会话</span></div>
+        <div class="nav-item active"><i class="fa-solid fa-diagram-project"></i><span>编排</span></div>
+        <div class="nav-item"><i class="fa-solid fa-gear"></i><span>设置</span></div>
+        <div style="padding:14px 16px 4px; font-size:11px; font-weight:700; color:var(--soft); text-transform:uppercase; letter-spacing:.06em;">最近编排</div>
+        <div class="nav-item" style="font-size:13px;"><i class="fa-regular fa-clock"></i><span>客服助手</span></div>
+        <div class="nav-item" style="font-size:13px;"><i class="fa-regular fa-clock"></i><span>订单查询机器人</span></div>
+        <div class="nav-item" style="font-size:13px;"><i class="fa-regular fa-clock"></i><span>退换货向导</span></div>
+      </nav>
+      <div class="p-3" style="border-top:1px solid var(--border);">
+        <div class="flex items-center gap-2 p-2 rounded-lg" style="background:#F8FAFC;">
+          <img src="https://picsum.photos/seed/lina-admin/80/80" class="avatar" alt="Lina" />
+          <div class="min-w-0">
+            <div class="text-sm font-semibold truncate">Lina Chen</div>
+            <div class="text-xs truncate" style="color:var(--soft);">管理员 · Workspace</div>
+          </div>
+          <i class="fa-solid fa-ellipsis-vertical" style="color:var(--soft); margin-left:auto;"></i>
+        </div>
+      </div>
+    </aside>
+    <div class="backdrop" id="backdrop"></div>
+
+    <!-- ===== Main Column ===== -->
+    <main class="main-col">
+      <!-- Topbar -->
+      <header class="topbar">
+        <button class="icon-btn lg:hidden" id="menuBtn"><i class="fa-solid fa-bars"></i></button>
+        <div class="hidden sm:flex items-center gap-2 text-sm">
+          <span style="color:var(--soft);">编排</span>
+          <i class="fa-solid fa-chevron-right" style="font-size:10px; color:#CBD5E1;"></i>
+          <input class="breadcrumb-input" value="客服助手" />
+          <span class="mono" style="font-size:10px; color:#94A3B8; background:#F1F5F9; padding:2px 6px; border-radius:5px;">draft</span>
+        </div>
+        <div class="flex-1"></div>
+        <div class="hidden md:flex items-center gap-2 mr-1" style="color:var(--soft); font-size:12px;">
+          <i class="fa-regular fa-circle-check" style="color:#10B981;"></i>
+          <span>已自动保存 · 2 分钟前</span>
+        </div>
+        <button class="btn btn-ghost"><i class="fa-regular fa-floppy-disk"></i>保存</button>
+        <button class="btn btn-primary"><i class="fa-solid fa-rocket"></i>部署</button>
+        <img src="https://picsum.photos/seed/lina-admin/80/80" class="avatar" alt="Lina" style="margin-left:2px;" />
+      </header>
+
+      <!-- Content: 3 columns -->
+      <div class="content">
+        <!-- ===== Node Library ===== -->
+        <aside class="node-lib">
+          <div class="lib-title">节点库</div>
+          <div class="px-2 pb-3">
+            <details open>
+              <summary><div class="cat"><span><i class="fa-solid fa-bolt mr-1" style="color:#D97706;"></i>触发器</span><i class="fa-solid fa-chevron-right chev" style="font-size:9px;"></i></div></summary>
+              <div class="lib-item"><span class="li-ic ic-amber"><i class="fa-solid fa-comment-dots"></i></span>用户消息</div>
+              <div class="lib-item"><span class="li-ic ic-amber"><i class="fa-solid fa-bolt"></i></span>API 触发</div>
+              <div class="lib-item"><span class="li-ic ic-amber"><i class="fa-regular fa-clock"></i></span>定时器</div>
+            </details>
+            <details open>
+              <summary><div class="cat"><span><i class="fa-solid fa-brain mr-1" style="color:#6366F1;"></i>LLM</span><i class="fa-solid fa-chevron-right chev" style="font-size:9px;"></i></div></summary>
+              <div class="lib-item"><span class="li-ic ic-indigo"><i class="fa-solid fa-brain"></i></span>GPT-4o</div>
+              <div class="lib-item"><span class="li-ic ic-indigo"><i class="fa-solid fa-circle-nodes"></i></span>Claude 3.5</div>
+              <div class="lib-item"><span class="li-ic ic-indigo"><i class="fa-solid fa-microchip"></i></span>本地模型</div>
+            </details>
+            <details>
+              <summary><div class="cat"><span><i class="fa-solid fa-wrench mr-1" style="color:#059669;"></i>工具</span><i class="fa-solid fa-chevron-right chev" style="font-size:9px;"></i></div></summary>
+              <div class="lib-item"><span class="li-ic ic-emerald"><i class="fa-solid fa-box"></i></span>查询订单</div>
+              <div class="lib-item"><span class="li-ic ic-emerald"><i class="fa-solid fa-rotate-left"></i></span>退款</div>
+              <div class="lib-item"><span class="li-ic ic-emerald"><i class="fa-solid fa-headset"></i></span>转人工</div>
+              <div class="lib-item"><span class="li-ic ic-emerald"><i class="fa-solid fa-truck"></i></span>查物流</div>
+            </details>
+            <details>
+              <summary><div class="cat"><span><i class="fa-solid fa-code-branch mr-1" style="color:#7C3AED;"></i>逻辑</span><i class="fa-solid fa-chevron-right chev" style="font-size:9px;"></i></div></summary>
+              <div class="lib-item"><span class="li-ic ic-violet"><i class="fa-solid fa-code-branch"></i></span>条件分支</div>
+              <div class="lib-item"><span class="li-ic ic-violet"><i class="fa-solid fa-arrows-rotate"></i></span>循环</div>
+              <div class="lib-item"><span class="li-ic ic-violet"><i class="fa-regular fa-hourglass-half"></i></span>延时</div>
+            </details>
+            <details>
+              <summary><div class="cat"><span><i class="fa-solid fa-paper-plane mr-1" style="color:#0284C7;"></i>输出</span><i class="fa-solid fa-chevron-right chev" style="font-size:9px;"></i></div></summary>
+              <div class="lib-item"><span class="li-ic ic-sky"><i class="fa-solid fa-reply"></i></span>回复消息</div>
+              <div class="lib-item"><span class="li-ic ic-sky"><i class="fa-solid fa-paper-plane"></i></span>Webhook</div>
+              <div class="lib-item"><span class="li-ic ic-sky"><i class="fa-regular fa-file-lines"></i></span>写入日志</div>
+            </details>
+          </div>
+        </aside>
+
+        <!-- ===== Canvas ===== -->
+        <section class="canvas-wrap">
+          <div class="canvas-scroll">
+            <div class="canvas">
+              <!-- SVG connections: base + animated flow -->
+              <svg style="position:absolute; top:0; left:0; pointer-events:none;" width="680" height="700" viewBox="0 0 680 700">
+                <defs>
+                  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                    <path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"></path>
+                  </marker>
+                </defs>
+                <!-- N1 -> N2 -->
+                <path class="flow-base" d="M180,70 C213,70 213,70 246,70" marker-end="url(#arrow)"></path>
+                <!-- N2 -> N3 -->
+                <path class="flow-base" d="M414,70 C447,70 447,70 480,70" marker-end="url(#arrow)"></path>
+                <!-- N3 -> N4 (vertical down) -->
+                <path class="flow-base" d="M564,108 C564,180 564,220 564,300" marker-end="url(#arrow)"></path>
+                <!-- N4 -> N5 (horizontal left) -->
+                <path class="flow-base" d="M480,338 C447,338 447,338 414,338" marker-end="url(#arrow)"></path>
+                <!-- animated flow on top -->
+                <path class="flow-line" d="M180,70 C213,70 213,70 246,70"></path>
+                <path class="flow-line" d="M414,70 C447,70 447,70 480,70"></path>
+                <path class="flow-line" d="M564,108 C564,180 564,220 564,300"></path>
+                <path class="flow-line" d="M480,338 C447,338 447,338 414,338"></path>
+              </svg>
+
+              <!-- zoom control -->
+              <div style="position:absolute; top:12px; right:12px; background:#fff; border:1px solid var(--border); border-radius:8px; display:flex; align-items:center; box-shadow:0 2px 8px rgba(15,23,42,.06);">
+                <button class="icon-btn" style="border-radius:8px 0 0 8px;"><i class="fa-solid fa-minus" style="font-size:11px;"></i></button>
+                <span class="mono" style="font-size:11px; padding:0 10px; color:var(--muted); border-left:1px solid var(--border); border-right:1px solid var(--border);">100%</span>
+                <button class="icon-btn" style="border-radius:0 8px 8px 0;"><i class="fa-solid fa-plus" style="font-size:11px;"></i></button>
+              </div>
+
+              <div class="mono" style="position:absolute; left:12px; top:8px; font-size:11px; color:var(--soft);">flow · 客服助手 v3 · <span style="color:var(--accent);">●</span> 已部署</div>
+
+              <!-- N1 触发器·用户消息 -->
+              <div class="node" style="left:12px; top:32px;" onclick="selectNode(this)">
+                <div class="node-head">
+                  <div class="node-icon ic-amber"><i class="fa-solid fa-comment-dots"></i></div>
+                  <div>
+                    <div class="node-name">用户消息</div>
+                    <div class="node-type">触发器</div>
+                  </div>
+                </div>
+                <div class="node-ports"><span class="port"></span><span class="port"></span></div>
+              </div>
+
+              <!-- N2 LLM·理解意图 (selected) -->
+              <div class="node selected" style="left:246px; top:32px;" onclick="selectNode(this)">
+                <div class="node-head">
+                  <div class="node-icon ic-indigo"><i class="fa-solid fa-brain"></i></div>
+                  <div>
+                    <div class="node-name">理解意图</div>
+                    <div class="node-type">LLM · GPT-4o</div>
+                  </div>
+                </div>
+                <div class="node-ports"><span class="port"></span><span class="port"></span></div>
+              </div>
+
+              <!-- N3 工具·查询订单 -->
+              <div class="node" style="left:480px; top:32px;" onclick="selectNode(this)">
+                <div class="node-head">
+                  <div class="node-icon ic-emerald"><i class="fa-solid fa-box"></i></div>
+                  <div>
+                    <div class="node-name">查询订单</div>
+                    <div class="node-type">工具</div>
+                  </div>
+                </div>
+                <div class="node-ports"><span class="port"></span><span class="port"></span></div>
+              </div>
+
+              <!-- N4 条件分支 -->
+              <div class="node" style="left:480px; top:300px;" onclick="selectNode(this)">
+                <div class="node-head">
+                  <div class="node-icon ic-violet"><i class="fa-solid fa-code-branch"></i></div>
+                  <div>
+                    <div class="node-name">条件分支</div>
+                    <div class="node-type">逻辑</div>
+                  </div>
+                </div>
+                <div class="node-ports"><span class="port"></span><span class="port"></span></div>
+              </div>
+
+              <!-- N5 输出·回复 -->
+              <div class="node" style="left:246px; top:300px;" onclick="selectNode(this)">
+                <div class="node-head">
+                  <div class="node-icon ic-sky"><i class="fa-solid fa-reply"></i></div>
+                  <div>
+                    <div class="node-name">回复</div>
+                    <div class="node-type">输出</div>
+                  </div>
+                </div>
+                <div class="node-ports"><span class="port"></span><span class="port"></span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating Test Bar -->
+          <div class="test-bar expanded" id="testBar">
+            <div class="test-input-row">
+              <i class="fa-solid fa-flask" style="color:var(--accent);"></i>
+              <input class="test-input" id="testInput" placeholder="输入测试消息，如「我的订单到哪了？」…" />
+              <button class="icon-btn" onclick="toggleTest()" title="展开/收起"><i class="fa-solid fa-chevron-up" id="expIcon" style="transition:transform .2s;"></i></button>
+              <button class="btn btn-primary" onclick="sendTest()"><i class="fa-solid fa-paper-plane"></i>发送</button>
+            </div>
+            <div class="test-msgs" id="testMsgs">
+              <div class="msg user"><div class="role">用户</div>我的订单 #A2024-8871 到哪了？</div>
+              <div class="msg bot"><div class="role">智能体</div>已为您查询到订单 <span class="mono">#A2024-8871</span>，当前在「杭州转运中心」，预计明日 14:00 送达。是否需要查询更多订单？</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Properties Panel ===== -->
+        <aside class="props-panel">
+          <div class="prop-head">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs" style="color:var(--soft);">选中节点</div>
+                <div class="font-semibold flex items-center gap-2" style="font-size:15px;">
+                  <span class="node-icon ic-indigo" style="width:24px; height:24px; font-size:11px; border-radius:7px;"><i class="fa-solid fa-brain"></i></span>
+                  理解意图
+                </div>
+              </div>
+              <span class="mono" style="font-size:10px; color:var(--accent); background:var(--accent-soft); padding:3px 7px; border-radius:6px;">LLM</span>
+            </div>
+          </div>
+
+          <div class="prop-section">
+            <div class="prop-label">模型</div>
+            <select class="prop-select">
+              <option>GPT-4o</option>
+              <option>Claude 3.5 Sonnet</option>
+              <option>本地 Qwen2-72B</option>
+            </select>
+          </div>
+
+          <div class="prop-section">
+            <div class="prop-label">温度 Temperature</div>
+            <div class="range-wrap">
+              <input type="range" min="0" max="2" step="0.1" value="0.7" id="tempRange" oninput="document.getElementById('tempVal').textContent=parseFloat(this.value).toFixed(1)" />
+              <span class="range-val mono" id="tempVal">0.7</span>
+            </div>
+            <div class="flex justify-between mt-1" style="font-size:10px; color:var(--soft);"><span>严谨</span><span>平衡</span><span>发散</span></div>
+          </div>
+
+          <div class="prop-section">
+            <div class="prop-label">系统提示 System Prompt</div>
+            <textarea class="prop-area" placeholder="你是一名客服助手…">你是一名电商客服助手「小N」。请礼貌、简洁地回答用户关于订单、退款、物流的问题，必要时调用工具查询真实数据，不得编造订单号或物流状态。</textarea>
+            <div class="flex items-center gap-2 mt-2" style="font-size:11px; color:var(--soft);">
+              <i class="fa-regular fa-circle-question"></i>支持 {"变量"} 插值
+            </div>
+          </div>
+
+          <div class="prop-section">
+            <div class="prop-label">可用工具</div>
+            <label class="tool-check"><input type="checkbox" checked><i class="fa-solid fa-box tk-ic"></i>查询订单</label>
+            <label class="tool-check"><input type="checkbox"><i class="fa-solid fa-rotate-left tk-ic"></i>退款</label>
+            <label class="tool-check"><input type="checkbox"><i class="fa-solid fa-headset tk-ic"></i>转人工</label>
+            <label class="tool-check"><input type="checkbox" checked><i class="fa-solid fa-truck tk-ic"></i>查物流</label>
+          </div>
+
+          <div class="prop-section">
+            <div class="prop-label">高级</div>
+            <div class="flex items-center justify-between" style="font-size:13px;">
+              <span>最大 Token</span>
+              <input class="prop-input mono" style="width:84px; text-align:right;" value="2048">
+            </div>
+            <div class="flex items-center justify-between mt-2" style="font-size:13px;">
+              <span>记忆窗口</span>
+              <input class="prop-input mono" style="width:84px; text-align:right;" value="8 轮">
+            </div>
+          </div>
+
+          <div class="p-4">
+            <button class="btn btn-primary w-full justify-center"><i class="fa-solid fa-play"></i>从此节点运行测试</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // node selection highlight
+    function selectNode(el){
+      document.querySelectorAll('.node').forEach(n=>n.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+    // test bar expand / collapse
+    function toggleTest(){
+      const bar=document.getElementById('testBar');
+      const icon=document.getElementById('expIcon');
+      bar.classList.toggle('expanded');
+      icon.style.transform = bar.classList.contains('expanded') ? 'rotate(0deg)' : 'rotate(180deg)';
+    }
+    // send mock test message
+    function sendTest(){
+      const input=document.getElementById('testInput');
+      const msgs=document.getElementById('testMsgs');
+      const v=input.value.trim();
+      if(!v){ input.focus(); return; }
+      const u=document.createElement('div');
+      u.className='msg user';
+      u.innerHTML='<div class="role">用户</div>'+v.replace(/</g,'&lt;');
+      msgs.appendChild(u);
+      input.value='';
+      msgs.scrollTop=msgs.scrollHeight;
+      setTimeout(()=>{
+        const b=document.createElement('div');
+        b.className='msg bot';
+        b.innerHTML='<div class="role">智能体</div>已收到你的消息。正在调用「查询订单」工具…已匹配订单 <span class="mono">#A2024-8871</span>，预计明日 14:00 送达。';
+        msgs.appendChild(b);
+        msgs.scrollTop=msgs.scrollHeight;
+      },650);
+    }
+    document.getElementById('testInput').addEventListener('keydown',e=>{ if(e.key==='Enter') sendTest(); });
+    // mobile sidebar drawer
+    const sb=document.getElementById('sidebar'), bd=document.getElementById('backdrop');
+    document.getElementById('menuBtn').addEventListener('click',()=>{ sb.classList.add('open'); bd.classList.add('show'); });
+    bd.addEventListener('click',()=>{ sb.classList.remove('open'); bd.classList.remove('show'); });
+  </script>
+</body>
+</html>

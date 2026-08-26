@@ -1,0 +1,13 @@
+{
+  "id": "ai-knowledge-base",
+  "name": "AI知识库管理风格",
+  "category": "后台·知识库",
+  "tags": ["文档管理", "文件夹树", "上传拖拽", "向量化进度"],
+  "complexity": "高级",
+  "colorPalette": ["#FAFAF7", "#FFFFFF", "#10B981", "#E5E7EB"],
+  "description": "米白文档管理风 + 文件夹树 + 上传拖拽区 + 文档表格 + 向量化进度条的后台知识库风格，适合 AI 知识库、文档管理、RAG 数据源管理后台。",
+  "demoUrl": "/templates/ai-knowledge-base/demo.html",
+  "screenshot": "https://picsum.photos/seed/nexus-kb/600/360",
+  "version": "1.0.0",
+  "updated": "2026-08-26"
+}

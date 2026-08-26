@@ -1,0 +1,13 @@
+{
+  "id": "ai-agent-console",
+  "name": "AI控制台总览风格",
+  "category": "后台·控制台",
+  "tags": ["浅色dashboard", "侧边栏+顶栏", "KPI卡片", "趋势图"],
+  "complexity": "高级",
+  "colorPalette": ["#FFFFFF", "#F8FAFC", "#7C3AED", "#E2E8F0"],
+  "description": "白底浅灰 + 紫强调的清爽现代后台控制台风格，含侧边栏/顶栏/KPI卡片/趋势图/状态表格，适合 AI 智能体平台总览、SaaS 后台、运营 dashboard。",
+  "demoUrl": "/templates/ai-agent-console/demo.html",
+  "screenshot": "https://picsum.photos/seed/nexus-console/600/360",
+  "version": "1.0.0",
+  "updated": "2026-08-26"
+}
