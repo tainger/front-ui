@@ -83,16 +83,27 @@
   }
 
   // 事件委托：卡片点击
+  // - 点 "查看 Demo" 按钮 → 打开 demo
+  // - 点 "Prompt" 按钮 → 打开 prompt 弹窗
+  // - 点卡片其他区域 → 同 "查看 Demo"，打开 demo
   grid.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-action]');
-    if (!btn) return;
-    e.stopPropagation();
-    const id = btn.dataset.id;
-    if (btn.dataset.action === 'open') {
-      const t = TEMPLATES.find(x => x.id === id);
+    if (btn) {
+      e.stopPropagation();
+      const id = btn.dataset.id;
+      if (btn.dataset.action === 'open') {
+        const t = TEMPLATES.find(x => x.id === id);
+        if (t) window.open(t.demoUrl, '_blank');
+      } else if (btn.dataset.action === 'detail') {
+        openDetail(id);
+      }
+      return;
+    }
+    // 点击卡片非按钮区域 → 打开 demo
+    const card = e.target.closest('.card');
+    if (card) {
+      const t = TEMPLATES.find(x => x.id === card.dataset.id);
       if (t) window.open(t.demoUrl, '_blank');
-    } else if (btn.dataset.action === 'detail') {
-      openDetail(id);
     }
   });
 
