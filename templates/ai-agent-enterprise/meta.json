@@ -1,0 +1,13 @@
+{
+  "id": "ai-agent-enterprise",
+  "name": "企业级AI平台风格",
+  "category": "AI·企业",
+  "tags": ["深蓝信任感", "数据可视化", "安全合规", "集成生态"],
+  "complexity": "高级",
+  "colorPalette": ["#0A1A3F", "#1E3A8A", "#38BDF8", "#F8FAFC"],
+  "description": "深海蓝 + 电光蓝的企业级 AI Agent 平台风格，主打信任感、数据可视化与安全合规，适合 ToB AI 产品、企业智能体平台、知识库 SaaS。",
+  "demoUrl": "/templates/ai-agent-enterprise/demo.html",
+  "screenshot": "https://picsum.photos/seed/nexus-ai/600/360",
+  "version": "1.0.0",
+  "updated": "2026-08-26"
+}

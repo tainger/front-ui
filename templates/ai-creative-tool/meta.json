@@ -1,0 +1,13 @@
+{
+  "id": "ai-creative-tool",
+  "name": "AI图像生成风格",
+  "category": "AI·创作",
+  "tags": ["渐变mesh", "作品网格", "prompt生成", "创意活力"],
+  "complexity": "高级",
+  "colorPalette": ["#8B5CF6", "#EC4899", "#F97316", "#0F0F1A"],
+  "description": "紫粉橙渐变 mesh + 生成作品网格 + prompt→图像展示的 AI 图像生成风格，主打创意活力与生成感，适合 AIGC 工具、AI 绘画、创意社区产品。",
+  "demoUrl": "/templates/ai-creative-tool/demo.html",
+  "screenshot": "https://picsum.photos/seed/prisma-art/600/360",
+  "version": "1.0.0",
+  "updated": "2026-08-26"
+}

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CODEX · AI编程智能体 Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root { --bg:#0D1117; --panel:#161B22; --border:#30363D; --blue:#1F6FEB; --green:#3FB950; --red:#F85149; --text:#E6EDF3; --muted:#8B949E; }
+    * { box-sizing:border-box; } html { scroll-behavior:smooth; }
+    body { margin:0; font-family:'Inter',-apple-system,system-ui,sans-serif; background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; }
+    .mono { font-family:'JetBrains Mono',monospace; }
+
+    /* 网格背景 */
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(48,54,61,.35) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(48,54,61,.35) 1px, transparent 1px);
+      background-size: 40px 40px;
+      background-position: -1px -1px;
+    }
+
+    /* 编辑器窗口 */
+    .editor-window {
+      background:#0D1117; border:1px solid var(--border); border-radius:10px;
+      box-shadow:0 8px 24px rgba(1,4,9,.6), 0 2px 6px rgba(1,4,9,.4);
+      overflow:hidden;
+    }
+    .editor-tab { background:#0D1117; color:var(--muted); border-right:1px solid var(--border); }
+    .editor-tab.active { background:#161B22; color:var(--text); border-top:2px solid var(--blue); }
+
+    /* 代码行 */
+    .code-row { display:grid; grid-template-columns:42px 1fr; align-items:stretch; }
+    .code-row .ln { color:#484F58; text-align:right; padding-right:12px; user-select:none; border-right:1px solid #21262D; }
+    .code-row .cl { padding-left:16px; white-space:pre; overflow-x:auto; }
+    .code-row:hover .ln { background:rgba(31,111,235,.08); }
+    .code-row:hover .cl { background:rgba(31,111,235,.06); }
+
+    /* diff 行底色 */
+    .diff-add { background:rgba(46,160,67,.15); }
+    .diff-add .ln { background:rgba(46,160,67,.18); border-right-color:rgba(46,160,67,.4); }
+    .diff-del { background:rgba(248,81,73,.12); }
+    .diff-del .ln { background:rgba(248,81,73,.14); border-right-color:rgba(248,81,73,.4); }
+
+    /* 语法配色 */
+    .tk-kw { color:#FF7B72; }       /* 关键字 */
+    .tk-str { color:#A5D6FF; }      /* 字符串 */
+    .tk-num { color:#79C0FF; }      /* 数字 */
+    .tk-fn { color:#D2A8FF; }       /* 函数名 */
+    .tk-cm { color:#8B949E; font-style:italic; } /* 注释 */
+    .tk-var { color:#FFA657; }     /* 变量/类型 */
+    .tk-prop { color:#7EE787; }    /* 属性 */
+    .tk-punc { color:#C9D1D9; }    /* 标点 */
+    .tk-add-mark { color:#3FB950; font-weight:700; }
+    .tk-del-mark { color:#F85149; font-weight:700; }
+
+    /* AI 建议浮层 */
+    .ai-suggest {
+      background:#1C2330; border:1px solid var(--border); border-left:3px solid var(--green);
+      border-radius:8px;
+      box-shadow:0 10px 30px rgba(1,4,9,.7);
+      animation:fadeSlide .5s ease both;
+    }
+    @keyframes fadeSlide { from{ opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+    /* 终端光标闪烁 */
+    .cursor { display:inline-block; width:9px; height:18px; background:var(--green); vertical-align:-3px; animation:blink 1s steps(2) infinite; }
+    @keyframes blink { 0%,49%{opacity:1;} 50%,100%{opacity:0;} }
+
+    /* 终端 */
+    .terminal { background:#010409; border:1px solid var(--border); border-radius:10px; }
+    .terminal-line { line-height:1.9; }
+
+    /* 步骤箭头 */
+    .step-arrow { color:var(--blue); }
+
+    /* 滚动出现 */
+    .fade-in { opacity:0; transform:translateY(20px); transition:all .7s ease; }
+    .fade-in.in { opacity:1; transform:translateY(0); }
+
+    /* 价格勾选 */
+    .check-on { color:var(--green); }
+    .check-off { color:#484F58; }
+
+    /* 语言圆点 */
+    .lang-dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+
+    /* 响应式：移动端编辑器缩放 */
+    @media (max-width: 768px) {
+      .code-row { grid-template-columns:32px 1fr; }
+      .code-row .cl { font-size:12px; padding-left:10px; }
+      .code-row .ln { font-size:11px; padding-right:8px; }
+      .ai-suggest { font-size:12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Sticky Nav -->
+  <header class="sticky top-0 z-50 backdrop-blur bg-[#0D1117]/85 border-b border-[#30363D]">
+    <nav class="max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between" aria-label="主导航">
+      <div class="flex items-center gap-2">
+        <span class="mono text-[#3FB950] text-lg font-bold">&lt;/&gt;</span>
+        <span class="font-bold text-lg tracking-tight">CODEX</span>
+        <span class="mono text-[10px] text-[#8B949E] border border-[#30363D] rounded px-1.5 py-0.5 ml-1">v1.0</span>
+      </div>
+      <ul class="hidden md:flex items-center gap-7 text-sm text-[#E6EDF3]/80">
+        <li><a href="#features" class="hover:text-[#1F6FEB] transition">功能</a></li>
+        <li><a href="#pricing" class="hover:text-[#1F6FEB] transition">定价</a></li>
+        <li><a href="#workflow" class="hover:text-[#1F6FEB] transition">工作流</a></li>
+        <li><a href="#docs" class="hover:text-[#1F6FEB] transition">文档</a></li>
+        <li><a href="#changelog" class="hover:text-[#1F6FEB] transition">Changelog</a></li>
+      </ul>
+      <div class="flex items-center gap-3">
+        <a href="#" class="hidden sm:flex items-center gap-2 text-sm border border-[#30363D] hover:border-[#8B949E] rounded-md px-3 py-1.5 transition">
+          <i class="fa-brands fa-github text-base"></i>
+          <span>Star</span>
+          <span class="mono text-xs text-[#8B949E] border-l border-[#30363D] pl-2">28.4k</span>
+        </a>
+        <a href="#cta" class="bg-[#1F6FEB] hover:bg-[#3884FF] text-white text-sm font-semibold rounded-md px-4 py-1.5 transition hover:-translate-y-0.5">免费使用</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- 2. Hero + 编辑器 mockup -->
+    <section class="relative grid-bg border-b border-[#30363D]">
+      <div class="absolute inset-0 bg-gradient-to-b from-[#0D1117]/40 via-[#0D1117]/60 to-[#0D1117] pointer-events-none"></div>
+      <div class="relative max-w-[1280px] mx-auto px-6 py-20 lg:py-28 grid lg:grid-cols-2 gap-12 items-center">
+        <!-- 左侧文案 -->
+        <div>
+          <div class="inline-flex items-center gap-2 mono text-xs text-[#3FB950] border border-[#3FB950]/30 bg-[#3FB950]/10 rounded-full px-3 py-1 mb-6">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#3FB950] animate-pulse"></span>
+            <span>Codex Engine v3 已上线</span>
+          </div>
+          <h1 class="text-4xl md:text-5xl lg:text-[56px] font-extrabold leading-[1.08] tracking-tight">
+            AI 写的代码，<br/>
+            <span class="text-[#3FB950]">人审</span>的 PR
+          </h1>
+          <p class="mt-6 text-lg text-[#8B949E] leading-relaxed max-w-xl">
+            CODEX 是面向开发团队的 AI 编程智能体。自然语言描述需求，它生成代码、提交 PR、自动修复 Bug——而你始终掌握审查与合并的最终决定权。
+          </p>
+          <div class="mt-8 flex flex-wrap gap-4">
+            <a href="#cta" class="bg-[#1F6FEB] hover:bg-[#3884FF] text-white font-semibold rounded-md px-6 py-3 transition hover:-translate-y-0.5 inline-flex items-center gap-2">
+              <i class="fa-solid fa-bolt"></i> 开始使用
+            </a>
+            <a href="#workflow" class="border border-[#30363D] hover:border-[#8B949E] text-[#E6EDF3] font-semibold rounded-md px-6 py-3 transition inline-flex items-center gap-2">
+              <i class="fa-solid fa-play text-xs"></i> 查看演示
+            </a>
+          </div>
+          <div class="mt-7 flex flex-wrap items-center gap-3 text-xs text-[#8B949E]">
+            <span class="mono">支持 30+ 语言</span>
+            <span class="text-[#30363D]">•</span>
+            <span>SOC 2 Type II</span>
+            <span class="text-[#30363D]">•</span>
+            <span>自托管可选</span>
+            <span class="text-[#30363D]">•</span>
+            <span>无需信用卡</span>
+          </div>
+        </div>
+
+        <!-- 右侧 IDE 编辑器 mockup -->
+        <div class="relative">
+          <div class="editor-window">
+            <!-- 窗口顶栏 -->
+            <div class="flex items-center gap-2 px-4 h-9 bg-[#161B22] border-b border-[#30363D]">
+              <span class="w-3 h-3 rounded-full bg-[#F85149]"></span>
+              <span class="w-3 h-3 rounded-full bg-[#D29922]"></span>
+              <span class="w-3 h-3 rounded-full bg-[#3FB950]"></span>
+              <div class="ml-4 flex items-center text-xs">
+                <span class="editor-tab active px-3 py-1.5 -mb-px rounded-t flex items-center gap-2">
+                  <i class="fa-brands fa-react text-[#1F6FEB]"></i> auth.ts
+                </span>
+                <span class="editor-tab px-3 py-1.5 text-[#8B949E]">user.service.ts</span>
+              </div>
+            </div>
+            <!-- 代码区 -->
+            <div class="mono text-[13px] leading-[1.65] py-2">
+              <div class="code-row"><span class="ln">1</span><span class="cl"><span class="tk-cm">// 校验登录态并签发 session</span></span></div>
+              <div class="code-row"><span class="ln">2</span><span class="cl"><span class="tk-kw">async function</span> <span class="tk-fn">login</span><span class="tk-punc">(</span><span class="tk-var">email</span><span class="tk-punc">:</span> <span class="tk-var">string</span><span class="tk-punc">) {</span></span></div>
+              <div class="code-row diff-del"><span class="ln">3</span><span class="cl"><span class="tk-del-mark">- </span><span class="tk-kw">const</span> <span class="tk-var">user</span> <span class="tk-punc">=</span> <span class="tk-kw">await</span> <span class="tk-var">db</span><span class="tk-punc">.</span><span class="tk-fn">find</span><span class="tk-punc">(</span><span class="tk-str">'users'</span><span class="tk-punc">)</span></span></div>
+              <div class="code-row diff-add"><span class="ln">3</span><span class="cl"><span class="tk-add-mark">+ </span><span class="tk-kw">const</span> <span class="tk-var">user</span> <span class="tk-punc">=</span> <span class="tk-kw">await</span> <span class="tk-var">UserRepo</span><span class="tk-punc">.</span><span class="tk-fn">findByEmail</span><span class="tk-punc">(</span><span class="tk-var">email</span><span class="tk-punc">)</span></span></div>
+              <div class="code-row diff-del"><span class="ln">4</span><span class="cl"><span class="tk-del-mark">- </span><span class="tk-kw">if</span> <span class="tk-punc">(!</span><span class="tk-var">user</span><span class="tk-punc">) </span><span class="tk-kw">return</span> <span class="tk-var">null</span></span></div>
+              <div class="code-row diff-add"><span class="ln">4</span><span class="cl"><span class="tk-add-mark">+ </span><span class="tk-kw">if</span> <span class="tk-punc">(!</span><span class="tk-var">user</span><span class="tk-punc">) </span><span class="tk-kw">throw new</span> <span class="tk-fn">NotFoundError</span><span class="tk-punc">(</span><span class="tk-str">'用户不存在'</span><span class="tk-punc">)</span></span></div>
+              <div class="code-row"><span class="ln">5</span><span class="cl">  <span class="tk-kw">const</span> <span class="tk-var">session</span> <span class="tk-punc">=</span> <span class="tk-kw">await</span> <span class="tk-fn">sign</span><span class="tk-punc">(</span><span class="tk-var">user</span><span class="tk-punc">,</span> <span class="tk-str">'7d'</span><span class="tk-punc">)</span></span></div>
+              <div class="code-row"><span class="ln">6</span><span class="cl">  <span class="tk-kw">return</span> <span class="tk-punc">{</span> <span class="tk-prop">user</span><span class="tk-punc">,</span> <span class="tk-prop">session</span> <span class="tk-punc">}</span></span></div>
+              <div class="code-row"><span class="ln">7</span><span class="cl"><span class="tk-punc">}</span></span></div>
+            </div>
+            <!-- 状态栏 -->
+            <div class="flex items-center justify-between px-4 h-7 bg-[#0D1117] border-t border-[#30363D] text-[11px] text-[#8B949E]">
+              <div class="flex items-center gap-3">
+                <span class="text-[#3FB950]">●</span>
+                <span class="mono">main</span>
+                <span>↑2 ↓2</span>
+              </div>
+              <div class="flex items-center gap-3 mono">
+                <span>UTF-8</span><span>TypeScript</span><span>Ln 4, Col 22</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI 建议浮层 -->
+          <div class="ai-suggest absolute -bottom-6 -left-4 lg:-left-8 w-[280px] p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-6 h-6 rounded-full bg-[#3FB950]/15 border border-[#3FB950]/40 flex items-center justify-center">
+                <i class="fa-solid fa-wand-magic-sparkles text-[#3FB950] text-xs"></i>
+              </span>
+              <span class="mono text-xs text-[#3FB950]">CODEX suggests</span>
+            </div>
+            <p class="text-[13px] text-[#E6EDF3] leading-snug">将 <code class="mono text-[#79C0FF]">db.find</code> 替换为类型安全的 <code class="mono text-[#7EE787]">UserRepo</code>，并抛出显式错误以改善 API 契约。</p>
+            <div class="mt-3 flex gap-2">
+              <button class="mono text-[11px] bg-[#1F6FEB] hover:bg-[#3884FF] text-white rounded px-2.5 py-1 transition">Accept</button>
+              <button class="mono text-[11px] border border-[#30363D] hover:border-[#8B949E] rounded px-2.5 py-1 transition">Reject</button>
+              <button class="mono text-[11px] text-[#8B949E] hover:text-[#E6EDF3] px-1 transition">Explain ↗</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 能力卡片 -->
+    <section id="features" class="border-b border-[#30363D]">
+      <div class="max-w-[1280px] mx-auto px-6 py-20 lg:py-28">
+        <div class="max-w-2xl mb-14">
+          <span class="mono text-xs text-[#1F6FEB]">// capabilities</span>
+          <h2 class="mt-3 text-3xl md:text-4xl font-bold tracking-tight">不只是补全，是<span class="text-[#1F6FEB]">会干活</span>的智能体</h2>
+          <p class="mt-4 text-[#8B949E]">CODEX 在你的仓库上下文里自主规划、实现、验证，把重复劳动交还给开发者真正在乎的创造。</p>
+        </div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- 卡片 1 -->
+          <article class="bg-[#161B22] border border-[#30363D] rounded-lg p-6 hover:border-[#1F6FEB]/60 transition fade-in">
+            <div class="w-11 h-11 rounded-lg bg-[#1F6FEB]/12 border border-[#1F6FEB]/30 flex items-center justify-center mb-5">
+              <i class="fa-solid fa-keyboard text-[#1F6FEB] text-lg"></i>
+            </div>
+            <h3 class="text-lg font-semibold mb-2">自然语言 → 代码</h3>
+            <p class="text-sm text-[#8B949E] leading-relaxed">描述「给订单加优惠券校验」，CODEX 跨文件实现并补齐测试。</p>
+            <code class="mono text-[11px] text-[#3FB950] mt-4 block">ctx: full repo · 12 files</code>
+          </article>
+          <!-- 卡片 2 -->
+          <article class="bg-[#161B22] border border-[#30363D] rounded-lg p-6 hover:border-[#3FB950]/60 transition fade-in">
+            <div class="w-11 h-11 rounded-lg bg-[#3FB950]/12 border border-[#3FB950]/30 flex items-center justify-center mb-5">
+              <i class="fa-solid fa-code-pull-request text-[#3FB950] text-lg"></i>
+            </div>
+            <h3 class="text-lg font-semibold mb-2">自动 PR 审查</h3>
+            <p class="text-sm text-[#8B949E] leading-relaxed">每个 PR 自动产出风险评估、改动摘要与可读性建议，前置拦下回归。</p>
+            <code class="mono text-[11px] text-[#3FB950] mt-4 block">avg review: 8.2s</code>
+          </article>
+          <!-- 卡片 3 -->
+          <article class="bg-[#161B22] border border-[#30363D] rounded-lg p-6 hover:border-[#F85149]/60 transition fade-in">
+            <div class="w-11 h-11 rounded-lg bg-[#F85149]/12 border border-[#F85149]/30 flex items-center justify-center mb-5">
+              <i class="fa-solid fa-bug text-[#F85149] text-lg"></i>
+            </div>
+            <h3 class="text-lg font-semibold mb-2">Bug 自动修复</h3>
+            <p class="text-sm text-[#8B949E] leading-relaxed">粘 issue 链接，CODEX 复现、定位、提交带测试用例的修复 PR。</p>
+            <code class="mono text-[11px] text-[#F85149] mt-4 block">fix rate: 73%</code>
+          </article>
+          <!-- 卡片 4 -->
+          <article class="bg-[#161B22] border border-[#30363D] rounded-lg p-6 hover:border-[#D2A8FF]/60 transition fade-in">
+            <div class="w-11 h-11 rounded-lg bg-[#D2A8FF]/12 border border-[#D2A8FF]/30 flex items-center justify-center mb-5">
+              <i class="fa-solid fa-diagram-project text-[#D2A8FF] text-lg"></i>
+            </div>
+            <h3 class="text-lg font-semibold mb-2">全仓库上下文</h3>
+            <p class="text-sm text-[#8B949E] leading-relaxed">基于代码图谱与调用链理解跨模块依赖，改动不破坏既有契约。</p>
+            <code class="mono text-[11px] text-[#D2A8FF] mt-4 block">graph: 200k nodes</code>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 工作流三步 -->
+    <section id="workflow" class="border-b border-[#30363D] bg-[#010409]/40">
+      <div class="max-w-[1280px] mx-auto px-6 py-20 lg:py-28">
+        <div class="text-center max-w-2xl mx-auto mb-16">
+          <span class="mono text-xs text-[#3FB950]">// workflow</span>
+          <h2 class="mt-3 text-3xl md:text-4xl font-bold tracking-tight">三步，从想法到合并</h2>
+          <p class="mt-4 text-[#8B949E]">人在闭环里，AI 在重复劳动里。</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6 relative">
+          <!-- 步骤 1 -->
+          <article class="bg-[#161B22] border border-[#30363D] rounded-lg p-7 fade-in relative">
+            <div class="flex items-center justify-between mb-5">
+              <span class="mono text-[#8B949E] text-sm">01</span>
+              <i class="fa-solid fa-terminal text-[#1F6FEB]"></i>
+            </div>
+            <h3 class="text-xl font-semibold mb-3">描述需求</h3>
+            <p class="text-sm text-[#8B949E] leading-relaxed mb-4">用自然语言或 issue 描述你要做什么，CODEX 自动拆解为可执行的任务树。</p>
+            <div class="terminal rounded-md p-3 mono text-xs">
+              <div class="terminal-line text-[#3FB950]">$ codex run "重构登录流程，加 OAuth"</div>
+              <div class="terminal-line text-[#8B949E]">→ planning 5 tasks…</div>
+            </div>
+            <div class="hidden md:block absolute top-1/2 -right-5 step-arrow text-2xl"><i class="fa-solid fa-arrow-right"></i></div>
+          </article>
+          <!-- 步骤 2 -->
+          <article class="bg-[#161B22] border border-[#3FB950]/40 rounded-lg p-7 fade-in relative" style="border-width:1.5px;">
+            <div class="flex items-center justify-between mb-5">
+              <span class="mono text-[#3FB950] text-sm">02</span>
+              <i class="fa-solid fa-wand-magic-sparkles text-[#3FB950]"></i>
+              <span class="mono text-[10px] text-[#3FB950] border border-[#3FB950]/40 rounded px-1.5 py-0.5">CORE</span>
+            </div>
+            <h3 class="text-xl font-semibold mb-3">CODEX 实现</h3>
+            <p class="text-sm text-[#8B949E] leading-relaxed mb-4">跨文件编辑、跑测试、自验证通过后，以带 diff 的分支形式提交 PR。</p>
+            <div class="terminal rounded-md p-3 mono text-xs">
+              <div class="terminal-line text-[#3FB950]">✓ 12 files changed</div>
+              <div class="terminal-line text-[#3FB950]">✓ tests 248/248 passed</div>
+              <div class="terminal-line text-[#1F6FEB]">→ PR #482 opened</div>
+            </div>
+            <div class="hidden md:block absolute top-1/2 -right-5 step-arrow text-2xl"><i class="fa-solid fa-arrow-right"></i></div>
+          </article>
+          <!-- 步骤 3 -->
+          <article class="bg-[#161B22] border border-[#30363D] rounded-lg p-7 fade-in">
+            <div class="flex items-center justify-between mb-5">
+              <span class="mono text-[#8B949E] text-sm">03</span>
+              <i class="fa-solid fa-code-branch text-[#D2A8FF]"></i>
+            </div>
+            <h3 class="text-xl font-semibold mb-3">你审查合并</h3>
+            <p class="text-sm text-[#8B949E] leading-relaxed mb-4">逐 diff 审查、评论、要求修改或一键合并。最终决定权始终在你手上。</p>
+            <div class="terminal rounded-md p-3 mono text-xs">
+              <div class="terminal-line text-[#8B949E]">review: <span class="text-[#3FB950]">approved</span></div>
+              <div class="terminal-line text-[#F85149]">→ 1 comment on auth.ts:4</div>
+              <div class="terminal-line text-[#3FB950]">✓ merged into main</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 支持语言 -->
+    <section class="border-b border-[#30363D]">
+      <div class="max-w-[1280px] mx-auto px-6 py-20 lg:py-28">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="mono text-xs text-[#1F6FEB]">// languages</span>
+          <h2 class="mt-3 text-3xl md:text-4xl font-bold tracking-tight">你写什么，它就懂什么</h2>
+          <p class="mt-4 text-[#8B949E]">30+ 主流语言与框架的原生支持，上下文越深，建议越准。</p>
+        </div>
+        <div class="flex flex-wrap justify-center gap-3 max-w-4xl mx-auto">
+          <!-- 语言标签云 -->
+          <span class="mono text-sm border border-[#30363D] hover:border-[#3178C6] rounded-full px-4 py-2 flex items-center gap-2 transition cursor-default"><span class="lang-dot" style="background:#3178C6"></span>TypeScript</span>
+          <span class="mono text-sm border border-[#30363D] hover:border-[#3776AB] rounded-full px-4 py-2 flex items-center gap-2 transition cursor-default"><span class="lang-dot" style="background:#3776AB"></span>Python</span>
+          <span class="mono text-sm border border-[#30363D] hover:border-[#00ADD8] rounded-full px-4 py-2 flex items-center gap-2 transition cursor-default"><span class="lang-dot" style="background:#00ADD8"></span>Go</span>
+          <span class="mono text-sm border border-[#30363D] hover:border-[#DEA584] rounded-full px-4 py-2 flex items-center gap-2 transition cursor-default"><span class="lang-dot" style="background:#DEA584"></span>Rust</span>
+          <span class="mono text-sm border border-[#30363D] hover:border-[#E76F00] rounded-full px-4 py-2 flex items-center gap-2 transition cursor-default"><span class="lang-dot" style="background:#E76F00"></span>Java</span>
+          <span class="mono text-sm border border-[#30363D] hover:border-[#61DAFB] rounded-full px-4 py-2 flex items-center gap-2 transition cursor-default"><span class="lang-dot" style="background:#61DAFB"></span>React</span>
+          <span class="mono text-sm border border-[#30363D] hover:border-[#41B883] rounded-full px-4 py-2 flex items-center gap-2 transition cursor-default"><span class="lang-dot" style="background:#41B883"></span>Vue</span>
+          <span class="mono text-sm border border-[#30363D] hover:border-[#F05138] rounded-full px-4 py-2 flex items-center gap-2 transition cursor-default"><span class="lang-dot" style="background:#F05138"></span>Swift</span>
+          <span class="mono text-sm border border-[#30363D] hover:border-[#7F52FF] rounded-full px-4 py-2 flex items-center gap-2 transition cursor-default"><span class="lang-dot" style="background:#7F52FF"></span>Kotlin</span>
+          <span class="mono text-sm border border-[#30363D] hover:border-[#375AAB] rounded-full px-4 py-2 flex items-center gap-2 transition cursor-default"><span class="lang-dot" style="background:#375AAB"></span>C#</span>
+          <span class="mono text-sm border border-[#30363D] hover:border-[#B07219] rounded-full px-4 py-2 flex items-center gap-2 transition cursor-default"><span class="lang-dot" style="background:#B07219"></span>Java</span>
+          <span class="mono text-sm border border-[#30363D] hover:border-[#4F5D95] rounded-full px-4 py-2 flex items-center gap-2 transition cursor-default"><span class="lang-dot" style="background:#4F5D95"></span>PHP</span>
+          <span class="mono text-sm border border-[#30363D] hover:border-[#C22E3B] rounded-full px-4 py-2 flex items-center gap-2 transition cursor-default"><span class="lang-dot" style="background:#C22E3B"></span>Ruby</span>
+          <span class="mono text-sm border border-[#30363D] hover:border-[#3FB950] rounded-full px-4 py-2 flex items-center gap-2 transition cursor-default"><span class="lang-dot" style="background:#3FB950"></span>Node.js</span>
+          <span class="mono text-sm border border-[#30363D] hover:border-[#00599C] rounded-full px-4 py-2 flex items-center gap-2 transition cursor-default"><span class="lang-dot" style="background:#00599C"></span>C++</span>
+          <span class="mono text-sm border border-[#30363D] hover:border-[#7DD3FC] rounded-full px-4 py-2 flex items-center gap-2 transition cursor-default"><span class="lang-dot" style="background:#7DD3FC"></span>Svelte</span>
+          <span class="mono text-sm border border-[#30363D] hover:border-[#8B949E] rounded-full px-4 py-2 flex items-center gap-2 transition cursor-default"><span class="lang-dot" style="background:#8B949E"></span>+ 16 种</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 定价 -->
+    <section id="pricing" class="border-b border-[#30363D] bg-[#010409]/40">
+      <div class="max-w-[1280px] mx-auto px-6 py-20 lg:py-28">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <span class="mono text-xs text-[#3FB950]">// pricing</span>
+          <h2 class="mt-3 text-3xl md:text-4xl font-bold tracking-tight">为开发者定价，按团队成长</h2>
+          <p class="mt-4 text-[#8B949E]">免费起步，团队付费，企业可自托管。</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+          <!-- Free -->
+          <article class="bg-[#161B22] border border-[#30363D] rounded-lg p-7 fade-in">
+            <h3 class="text-lg font-semibold mb-1">Free</h3>
+            <p class="text-sm text-[#8B949E] mb-5">个人开发者起手</p>
+            <div class="mono text-4xl font-bold mb-1">$0</div>
+            <p class="mono text-xs text-[#8B949E] mb-6">/ forever</p>
+            <ul class="mono text-sm space-y-2.5">
+              <li><span class="check-on">[x]</span> 每月 500 次代码生成</li>
+              <li><span class="check-on">[x]</span> 公开仓库 PR 审查</li>
+              <li><span class="check-on">[x]</span> 社区支持</li>
+              <li><span class="check-off">[ ]</span> 自动 Bug 修复</li>
+              <li><span class="check-off">[ ]</span> 团队工作区</li>
+            </ul>
+            <a href="#cta" class="mt-7 block text-center border border-[#30363D] hover:border-[#8B949E] rounded-md py-2.5 text-sm font-semibold transition">开始使用</a>
+          </article>
+          <!-- Pro 高亮 -->
+          <article class="bg-[#161B22] border-2 border-[#1F6FEB] rounded-lg p-7 relative fade-in" style="box-shadow:0 0 0 4px rgba(31,111,235,.12)">
+            <span class="absolute -top-3 left-1/2 -translate-x-1/2 mono text-[11px] bg-[#1F6FEB] text-white px-3 py-1 rounded-full">最受欢迎</span>
+            <h3 class="text-lg font-semibold mb-1">Pro</h3>
+            <p class="text-sm text-[#8B949E] mb-5">专业开发者全开</p>
+            <div class="mono text-4xl font-bold mb-1">$20</div>
+            <p class="mono text-xs text-[#8B949E] mb-6">/ 每月 / 每席位</p>
+            <ul class="mono text-sm space-y-2.5">
+              <li><span class="check-on">[x]</span> 无限代码生成</li>
+              <li><span class="check-on">[x]</span> 私有仓库 PR 审查</li>
+              <li><span class="check-on">[x]</span> 自动 Bug 修复</li>
+              <li><span class="check-on">[x]</span> 全仓库上下文图谱</li>
+              <li><span class="check-off">[ ]</span> SSO + 审计日志</li>
+            </ul>
+            <a href="#cta" class="mt-7 block text-center bg-[#1F6FEB] hover:bg-[#3884FF] text-white rounded-md py-2.5 text-sm font-semibold transition">升级 Pro</a>
+          </article>
+          <!-- Team -->
+          <article class="bg-[#161B22] border border-[#30363D] rounded-lg p-7 fade-in">
+            <h3 class="text-lg font-semibold mb-1">Team</h3>
+            <p class="text-sm text-[#8B949E] mb-5">团队协作与自托管</p>
+            <div class="mono text-4xl font-bold mb-1">$45</div>
+            <p class="mono text-xs text-[#8B949E] mb-6">/ 每月 / 每席位</p>
+            <ul class="mono text-sm space-y-2.5">
+              <li><span class="check-on">[x]</span> 含 Pro 全部能力</li>
+              <li><span class="check-on">[x]</span> 团队工作区与共享上下文</li>
+              <li><span class="check-on">[x]</span> SSO + 审计日志</li>
+              <li><span class="check-on">[x]</span> 自托管 / VPC 部署</li>
+              <li><span class="check-on">[x]</span> 专属技术支持</li>
+            </ul>
+            <a href="#cta" class="mt-7 block text-center border border-[#30363D] hover:border-[#8B949E] rounded-md py-2.5 text-sm font-semibold transition">联系销售</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. CTA + Footer -->
+    <section id="cta" class="border-b border-[#30363D] grid-bg">
+      <div class="max-w-[1280px] mx-auto px-6 py-24 text-center relative">
+        <span class="mono text-xs text-[#3FB950]">// ready?</span>
+        <h2 class="mt-4 text-3xl md:text-5xl font-extrabold tracking-tight">今天就让 AI 帮你写代码</h2>
+        <p class="mt-5 text-[#8B949E] max-w-xl mx-auto">一行命令接入 CODEX，30 秒完成首个 AI 提交的 PR。</p>
+        <!-- 终端命令行 -->
+        <div class="terminal max-w-md mx-auto mt-9 text-left">
+          <div class="flex items-center gap-2 px-4 h-8 border-b border-[#30363D]">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#F85149]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#D29922]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#3FB950]"></span>
+            <span class="mono text-[11px] text-[#8B949E] ml-2">codex — zsh — 80×24</span>
+          </div>
+          <div class="mono text-sm p-5 terminal-line">
+            <span class="text-[#3FB950]">$</span> <span class="text-[#E6EDF3]">codex init</span><span class="cursor"></span><br/>
+            <span class="text-[#8B949E]">→ 检测到 Git 仓库 codex-app…</span><br/>
+            <span class="text-[#8B949E]">→ 已索引 248 个文件，构建代码图谱…</span><br/>
+            <span class="text-[#3FB950]">✓ 准备就绪，试试：</span> <span class="text-[#1F6FEB]">codex run "加暗黑模式"</span>
+          </div>
+        </div>
+        <div class="mt-9 flex flex-wrap justify-center gap-4">
+          <a href="#" class="bg-[#1F6FEB] hover:bg-[#3884FF] text-white font-semibold rounded-md px-6 py-3 transition hover:-translate-y-0.5 inline-flex items-center gap-2">
+            <i class="fa-solid fa-rocket"></i> 免费开始
+          </a>
+          <a href="#" class="border border-[#30363D] hover:border-[#8B949E] font-semibold rounded-md px-6 py-3 transition inline-flex items-center gap-2">
+            <i class="fa-brands fa-github"></i> 查看 GitHub
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-[#010409]">
+      <div class="max-w-[1280px] mx-auto px-6 py-14">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-8">
+          <div class="col-span-2 md:col-span-1">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="mono text-[#3FB950] text-base font-bold">&lt;/&gt;</span>
+              <span class="font-bold tracking-tight">CODEX</span>
+            </div>
+            <p class="text-xs text-[#8B949E] leading-relaxed">面向开发团队的 AI 编程智能体。AI 写代码，人审 PR。</p>
+            <div class="flex gap-3 mt-4 text-[#8B949E]">
+              <a href="#" class="hover:text-[#E6EDF3]"><i class="fa-brands fa-github"></i></a>
+              <a href="#" class="hover:text-[#E6EDF3]"><i class="fa-brands fa-x-twitter"></i></a>
+              <a href="#" class="hover:text-[#E6EDF3]"><i class="fa-brands fa-discord"></i></a>
+              <a href="#" class="hover:text-[#E6EDF3]"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+          </div>
+          <div>
+            <h4 class="mono text-xs text-[#E6EDF3] uppercase tracking-wider mb-3">产品</h4>
+            <ul class="space-y-2 text-sm text-[#8B949E]">
+              <li><a href="#features" class="hover:text-[#1F6FEB]">功能</a></li>
+              <li><a href="#pricing" class="hover:text-[#1F6FEB]">定价</a></li>
+              <li><a href="#workflow" class="hover:text-[#1F6FEB]">工作流</a></li>
+              <li><a href="#" class="hover:text-[#1F6FEB]">集成</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="mono text-xs text-[#E6EDF3] uppercase tracking-wider mb-3">资源</h4>
+            <ul class="space-y-2 text-sm text-[#8B949E]">
+              <li><a href="#" class="hover:text-[#1F6FEB]">文档</a></li>
+              <li><a href="#" class="hover:text-[#1F6FEB]">API 参考</a></li>
+              <li><a href="#" class="hover:text-[#1F6FEB]">Changelog</a></li>
+              <li><a href="#" class="hover:text-[#1F6FEB]">状态页</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="mono text-xs text-[#E6EDF3] uppercase tracking-wider mb-3">公司</h4>
+            <ul class="space-y-2 text-sm text-[#8B949E]">
+              <li><a href="#" class="hover:text-[#1F6FEB]">关于</a></li>
+              <li><a href="#" class="hover:text-[#1F6FEB]">博客</a></li>
+              <li><a href="#" class="hover:text-[#1F6FEB]">招聘</a></li>
+              <li><a href="#" class="hover:text-[#1F6FEB]">联系</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="mono text-xs text-[#E6EDF3] uppercase tracking-wider mb-3">法律</h4>
+            <ul class="space-y-2 text-sm text-[#8B949E]">
+              <li><a href="#" class="hover:text-[#1F6FEB]">隐私政策</a></li>
+              <li><a href="#" class="hover:text-[#1F6FEB]">服务条款</a></li>
+              <li><a href="#" class="hover:text-[#1F6FEB]">SOC 2</a></li>
+              <li><a href="#" class="hover:text-[#1F6FEB]">安全</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="mt-12 pt-6 border-t border-[#30363D] flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-[#8B949E]">
+          <p>© 2026 CODEX Labs（虚构）· 本页所有内容为设计 Demo，仅供模板演示。</p>
+          <p class="mono">built for developers, reviewed by humans</p>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    // 滚动渐入
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+    }, {threshold:0.12});
+    document.querySelectorAll('.fade-in').forEach(el=>io.observe(el));
+  </script>
+</body>
+</html>

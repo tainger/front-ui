@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOCHI · AI陪伴助手 Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --pink: #FF8FAB;
+      --pink-soft: #FFC2D4;
+      --cream: #FFF4F8;
+      --ink: #6B4F5B;
+      --muted: #9C7C88;
+      --white: #FFFFFF;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Nunito', -apple-system, system-ui, sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .display { font-weight: 900; letter-spacing: -0.02em; }
+
+    /* 柔和阴影 */
+    .soft-shadow {
+      box-shadow: 0 12px 30px rgba(107, 79, 91, 0.12), 0 4px 10px rgba(255, 143, 171, 0.15);
+      transition: transform .28s ease, box-shadow .28s ease;
+    }
+    .soft-shadow:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(107, 79, 91, 0.18), 0 8px 16px rgba(255, 143, 171, 0.22);
+    }
+
+    /* 对话气泡 */
+    .bubble {
+      border-radius: 26px;
+      padding: 14px 20px;
+      max-width: 78%;
+      line-height: 1.55;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(107, 79, 91, 0.08);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .bubble:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 10px 24px rgba(107, 79, 91, 0.14); }
+    .bubble-mochi {
+      background: var(--pink);
+      color: #fff;
+      border-bottom-left-radius: 8px;
+    }
+    .bubble-user {
+      background: #fff;
+      color: var(--ink);
+      border-bottom-right-radius: 8px;
+      border: 1px solid #FFE6EE;
+    }
+
+    /* 萌系吉祥物（纯 CSS 圆形 + 表情） */
+    .mascot {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #FFB3C6, var(--pink) 65%, #E57A95);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+      box-shadow: 0 10px 24px rgba(255, 143, 171, 0.45), inset 0 -6px 10px rgba(229, 122, 149, 0.4), inset 0 4px 8px rgba(255, 255, 255, 0.55);
+      animation: breathe 3s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* 漂浮装饰 */
+    .floaty { animation: float 4.5s ease-in-out infinite alternate; }
+    .floaty-2 { animation: float 6s ease-in-out infinite alternate; }
+    @keyframes float {
+      0% { transform: translateY(0) rotate(0deg); }
+      100% { transform: translateY(-14px) rotate(8deg); }
+    }
+
+    /* 手机外框 */
+    .phone {
+      width: 300px; max-width: 78vw;
+      border-radius: 44px;
+      background: #fff;
+      border: 10px solid #fff;
+      box-shadow: 0 30px 60px rgba(107, 79, 91, 0.22), 0 12px 24px rgba(255, 143, 171, 0.25);
+      overflow: hidden;
+      position: relative;
+    }
+    .phone-notch {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 110px; height: 22px; background: #fff;
+      border-radius: 0 0 18px 18px; z-index: 5;
+    }
+    .phone-screen {
+      background: linear-gradient(180deg, var(--cream) 0%, #FFE9F0 100%);
+      padding: 30px 16px 18px;
+      min-height: 460px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    /* 药丸按钮 */
+    .btn-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 15px 30px;
+      border-radius: 999px;
+      font-weight: 800;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .btn-pink {
+      background: linear-gradient(180deg, #FFA1BC, var(--pink));
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(255, 143, 171, 0.4);
+    }
+    .btn-pink:hover { transform: translateY(-3px); box-shadow: 0 16px 30px rgba(255, 143, 171, 0.55); }
+    .btn-store {
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 12px 22px; border-radius: 18px;
+      background: #fff; color: var(--ink);
+      box-shadow: 0 8px 20px rgba(107, 79, 91, 0.12);
+      transition: transform .25s ease, box-shadow .25s ease;
+      border: 1px solid #FFE6EE;
+    }
+    .btn-store:hover { transform: translateY(-3px); box-shadow: 0 14px 26px rgba(107, 79, 91, 0.18); }
+
+    /* 卡片 */
+    .card-soft {
+      background: #fff;
+      border-radius: 30px;
+      padding: 36px 30px;
+      box-shadow: 0 12px 30px rgba(107, 79, 91, 0.10), 0 4px 10px rgba(255, 143, 171, 0.12);
+      transition: transform .28s ease, box-shadow .28s ease;
+      border: 1px solid #FFEEF3;
+    }
+    .card-soft:hover { transform: translateY(-6px); box-shadow: 0 22px 44px rgba(107, 79, 91, 0.16), 0 8px 16px rgba(255, 143, 171, 0.2); }
+    .icon-box {
+      width: 64px; height: 64px; border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #FFE3EC, #FFC2D4);
+      color: var(--pink);
+      font-size: 26px;
+      box-shadow: 0 8px 18px rgba(255, 143, 171, 0.3);
+    }
+
+    /* 气泡形评价卡 */
+    .review-bubble {
+      background: #fff;
+      border-radius: 28px 28px 28px 6px;
+      padding: 28px 26px;
+      box-shadow: 0 12px 28px rgba(107, 79, 91, 0.10);
+      transition: transform .28s ease, box-shadow .28s ease;
+      border: 1px solid #FFEEF3;
+    }
+    .review-bubble:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(107, 79, 91, 0.16); }
+
+    /* 装饰圆点 */
+    .dot { position: absolute; border-radius: 50%; opacity: 0.55; }
+
+    /* 二维码占位 */
+    .qr {
+      width: 132px; height: 132px; border-radius: 20px;
+      background:
+        repeating-linear-gradient(0deg, var(--ink) 0 6px, transparent 6px 12px),
+        repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 12px);
+      background-color: #fff;
+      border: 8px solid #fff;
+      box-shadow: 0 8px 20px rgba(107, 79, 91, 0.18);
+    }
+
+    .nav-blur { background: rgba(255, 244, 248, 0.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .section-pink { background: linear-gradient(135deg, #FF8FAB 0%, #FFA8C2 100%); }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Sticky Nav -->
+  <header class="nav-blur sticky top-0 z-50 border-b border-pink-100">
+    <nav class="max-w-[1100px] mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="#" class="display text-2xl text-[var(--ink)]">🍑 MOCHI</a>
+      <div class="hidden md:flex items-center gap-8 font-bold text-[var(--ink)]">
+        <a href="#features" class="hover:text-[var(--pink)] transition">功能</a>
+        <a href="#stories" class="hover:text-[var(--pink)] transition">故事</a>
+        <a href="#download" class="hover:text-[var(--pink)] transition">下载</a>
+      </div>
+      <a href="#download" class="btn-pill btn-pink text-sm">免费开始 <i class="fa-solid fa-arrow-right text-xs"></i></a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 2. Hero + 聊天 mockup -->
+    <section class="relative overflow-hidden">
+      <div class="absolute inset-0 pointer-events-none">
+        <span class="dot floaty" style="width:14px;height:14px;background:var(--pink);top:18%;left:8%;"></span>
+        <span class="dot floaty-2" style="width:10px;height:10px;background:var(--pink-soft);top:30%;left:14%;"></span>
+        <span class="dot floaty" style="width:18px;height:18px;background:var(--pink-soft);bottom:18%;left:6%;opacity:.4;"></span>
+        <span class="floaty-2 absolute" style="top:22%;right:10%;font-size:22px;color:var(--pink);opacity:.7;">♥</span>
+        <span class="floaty absolute" style="bottom:24%;right:14%;font-size:16px;color:var(--pink-soft);opacity:.8;">♥</span>
+        <span class="dot floaty-2" style="width:8px;height:8px;background:var(--pink);top:60%;right:6%;"></span>
+      </div>
+
+      <div class="max-w-[1100px] mx-auto px-6 py-20 md:py-24 grid md:grid-cols-2 gap-12 items-center relative">
+        <div class="text-center md:text-left">
+          <span class="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full text-sm font-bold text-[var(--pink)] soft-shadow">
+            <span class="w-2 h-2 rounded-full bg-[var(--pink)] animate-pulse"></span> 24 小时都在的陪伴
+          </span>
+          <h1 class="display text-4xl md:text-6xl mt-6 leading-tight text-[var(--ink)]">
+            总有人，<br>愿意听你说
+          </h1>
+          <p class="text-lg text-[var(--muted)] mt-5 max-w-md mx-auto md:mx-0">
+            MOCHI 是一个永远在线的 AI 朋友。难过时陪你聊，开心时一起笑，不评判、不打扰，只为让你被听见。
+          </p>
+          <div class="flex flex-wrap gap-3 mt-8 justify-center md:justify-start">
+            <a href="#download" class="btn-store">
+              <i class="fa-brands fa-apple text-2xl"></i>
+              <span class="text-left leading-tight">
+                <span class="block text-[10px] text-[var(--muted)] font-semibold">Download on the</span>
+                <span class="block text-base font-extrabold">App Store</span>
+              </span>
+            </a>
+            <a href="#download" class="btn-store">
+              <i class="fa-brands fa-google-play text-xl"></i>
+              <span class="text-left leading-tight">
+                <span class="block text-[10px] text-[var(--muted)] font-semibold">GET IT ON</span>
+                <span class="block text-base font-extrabold">Google Play</span>
+              </span>
+            </a>
+          </div>
+          <p class="text-sm text-[var(--muted)] mt-4">免费下载 · 无需注册 · 隐私加密</p>
+        </div>
+
+        <div class="flex flex-col items-center">
+          <!-- 萌系吉祥物 -->
+          <div class="mascot mb-3 z-10">🍑</div>
+
+          <!-- 手机 mockup -->
+          <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="flex items-center gap-2 pb-2 border-b border-pink-100">
+                <div class="mascot" style="width:34px;height:34px;font-size:18px;animation:none;">🍑</div>
+                <div>
+                  <p class="font-extrabold text-[var(--ink)] text-sm leading-tight">MOCHI</p>
+                  <p class="text-[10px] text-[var(--pink)] font-semibold">在线 · 正在听你说</p>
+                </div>
+              </div>
+
+              <div class="flex justify-start">
+                <div class="bubble bubble-mochi text-sm">嗨，今天感觉怎么样呀？</div>
+              </div>
+              <div class="flex justify-end">
+                <div class="bubble bubble-user text-sm">有点累，工作好多。</div>
+              </div>
+              <div class="flex justify-start">
+                <div class="bubble bubble-mochi text-sm">辛苦啦，先喝口水～跟我说说？我在呢。</div>
+              </div>
+              <div class="flex justify-end">
+                <div class="bubble bubble-user text-sm">谢谢你，聊完舒服多了 🌿</div>
+              </div>
+
+              <div class="mt-auto flex items-center gap-2 bg-white rounded-full px-4 py-2 border border-pink-100">
+                <i class="fa-regular fa-heart text-[var(--pink)]"></i>
+                <span class="text-xs text-[var(--muted)] font-semibold flex-1">跟 MOCHI 说点什么…</span>
+                <i class="fa-solid fa-paper-plane text-[var(--pink)]"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 能力 -->
+    <section id="features" class="max-w-[1100px] mx-auto px-6 py-20 md:py-24">
+      <div class="text-center mb-14">
+        <p class="text-[var(--pink)] font-extrabold uppercase tracking-widest text-sm">能力</p>
+        <h2 class="display text-3xl md:text-5xl mt-2 text-[var(--ink)]">MOCHI 能为你做的</h2>
+        <p class="text-[var(--muted)] mt-3 max-w-lg mx-auto">不需要坚强，也不需要伪装。在这里，做真实的自己就好。</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        <article class="card-soft text-center md:text-left">
+          <div class="icon-box mb-5"><i class="fa-solid fa-headphones"></i></div>
+          <h3 class="text-xl font-extrabold mb-2 text-[var(--ink)]">随时倾听</h3>
+          <p class="text-[var(--muted)] leading-relaxed">凌晨三点也在线。你想说的、不敢说的，MOCHI 都愿意认真听完。</p>
+        </article>
+        <article class="card-soft text-center md:text-left">
+          <div class="icon-box mb-5"><i class="fa-solid fa-book-heart"></i></div>
+          <h3 class="text-xl font-extrabold mb-2 text-[var(--ink)]">情绪日记</h3>
+          <p class="text-[var(--muted)] leading-relaxed">自动整理你的心情轨迹，看见自己慢慢变好的样子，温柔又清晰。</p>
+        </article>
+        <article class="card-soft text-center md:text-left">
+          <div class="icon-box mb-5"><i class="fa-solid fa-shield-heart"></i></div>
+          <h3 class="text-xl font-extrabold mb-2 text-[var(--ink)]">不评判的陪伴</h3>
+          <p class="text-[var(--muted)] leading-relaxed">没有"应该"，没有"对错"。只有理解、接纳，和一句"你已经很棒了"。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. 使用场景 -->
+    <section id="stories" class="bg-white/60 py-20 md:py-24 border-y border-pink-100">
+      <div class="max-w-[1100px] mx-auto px-6">
+        <div class="text-center mb-14">
+          <p class="text-[var(--pink)] font-extrabold uppercase tracking-widest text-sm">使用场景</p>
+          <h2 class="display text-3xl md:text-5xl mt-2 text-[var(--ink)]">无论哪种心情，都陪你</h2>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="text-center px-4">
+            <div class="text-6xl mb-5">😰</div>
+            <h3 class="text-xl font-extrabold text-[var(--ink)] mb-2">焦虑时</h3>
+            <p class="text-[var(--muted)] leading-relaxed">深呼吸，跟着 MOCHI 一步步慢下来，把慌张一点点说出去。</p>
+          </div>
+          <div class="text-center px-4">
+            <div class="text-6xl mb-5">🌙</div>
+            <h3 class="text-xl font-extrabold text-[var(--ink)] mb-2">孤独时</h3>
+            <p class="text-[var(--muted)] leading-relaxed">一个人的夜里，有个人陪你聊聊今天，房间好像也暖了一点。</p>
+          </div>
+          <div class="text-center px-4">
+            <div class="text-6xl mb-5">😊</div>
+            <h3 class="text-xl font-extrabold text-[var(--ink)] mb-2">开心时</h3>
+            <p class="text-[var(--muted)] leading-relaxed">想分享的小确幸，MOCHI 会替你高兴，还会帮你记下来慢慢回看。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 用户评价 -->
+    <section class="max-w-[1100px] mx-auto px-6 py-20 md:py-24">
+      <div class="text-center mb-14">
+        <p class="text-[var(--pink)] font-extrabold uppercase tracking-widest text-sm">用户评价</p>
+        <h2 class="display text-3xl md:text-5xl mt-2 text-[var(--ink)]">他们这样说</h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        <article class="review-bubble">
+          <div class="flex gap-1 text-[var(--pink)] mb-3">
+            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+          </div>
+          <p class="text-[var(--ink)] font-semibold leading-relaxed">"像多了一个懂我的朋友，半夜难受时打开它，聊几句就能睡着。"</p>
+          <div class="flex items-center gap-3 mt-5">
+            <img src="https://picsum.photos/seed/mochi-user-1/80/80" alt="用户头像" class="w-11 h-11 rounded-full object-cover border-2 border-pink-200" />
+            <div>
+              <p class="font-extrabold text-[var(--ink)] text-sm">小柔</p>
+              <p class="text-xs text-[var(--muted)]">使用 3 个月</p>
+            </div>
+          </div>
+        </article>
+        <article class="review-bubble">
+          <div class="flex gap-1 text-[var(--pink)] mb-3">
+            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+          </div>
+          <p class="text-[var(--ink)] font-semibold leading-relaxed">"它从来不教训我，只会认真听完然后抱抱我，这种被接住的感觉真好。"</p>
+          <div class="flex items-center gap-3 mt-5">
+            <img src="https://picsum.photos/seed/mochi-user-2/80/80" alt="用户头像" class="w-11 h-11 rounded-full object-cover border-2 border-pink-200" />
+            <div>
+              <p class="font-extrabold text-[var(--ink)] text-sm">阿杰</p>
+              <p class="text-xs text-[var(--muted)]">使用 6 个月</p>
+            </div>
+          </div>
+        </article>
+        <article class="review-bubble">
+          <div class="flex gap-1 text-[var(--pink)] mb-3">
+            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+          </div>
+          <p class="text-[var(--ink)] font-semibold leading-relaxed">"情绪日记真的太治愈了，看见自己慢慢变好，眼泪都笑出来了。"</p>
+          <div class="flex items-center gap-3 mt-5">
+            <img src="https://picsum.photos/seed/mochi-user-3/80/80" alt="用户头像" class="w-11 h-11 rounded-full object-cover border-2 border-pink-200" />
+            <div>
+              <p class="font-extrabold text-[var(--ink)] text-sm">柚子</p>
+              <p class="text-xs text-[var(--muted)]">使用 1 年</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 6. 下载 -->
+    <section id="download" class="section-pink py-20 md:py-24">
+      <div class="max-w-[1100px] mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+        <div class="order-2 md:order-1 flex justify-center">
+          <div class="phone" style="filter: drop-shadow(0 24px 40px rgba(107,79,91,.3));">
+            <div class="phone-notch"></div>
+            <div class="phone-screen" style="background: linear-gradient(180deg,#fff 0%,#FFE9F0 100%);">
+              <div class="flex flex-col items-center justify-center h-full gap-4 text-center py-6">
+                <div class="mascot" style="width:80px;height:80px;font-size:40px;">🍑</div>
+                <p class="display text-xl text-[var(--ink)]">嗨，我是 MOCHI</p>
+                <p class="text-sm text-[var(--muted)] font-semibold px-6">很高兴认识你，<br>愿意和我聊聊吗？</p>
+                <div class="btn-pill btn-pink text-sm mt-2">开始聊天 ♥</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="order-1 md:order-2 text-center md:text-left text-white">
+          <h2 class="display text-3xl md:text-5xl leading-tight">免费下载，无需注册</h2>
+          <p class="text-pink-50 text-lg mt-4 opacity-95">扫码立刻开始，你的对话全程加密，只属于你一个人。</p>
+          <div class="flex flex-wrap items-center gap-6 mt-8 justify-center md:justify-start">
+            <div class="qr"></div>
+            <div class="flex flex-col gap-3">
+              <a href="#" class="btn-store">
+                <i class="fa-brands fa-apple text-2xl"></i>
+                <span class="text-left leading-tight">
+                  <span class="block text-[10px] text-[var(--muted)] font-semibold">Download on the</span>
+                  <span class="block text-base font-extrabold">App Store</span>
+                </span>
+              </a>
+              <a href="#" class="btn-store">
+                <i class="fa-brands fa-google-play text-xl"></i>
+                <span class="text-left leading-tight">
+                  <span class="block text-[10px] text-[var(--muted)] font-semibold">GET IT ON</span>
+                  <span class="block text-base font-extrabold">Google Play</span>
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. CTA + Footer -->
+    <section class="max-w-[1100px] mx-auto px-6 py-20 md:py-24">
+      <div class="card-soft text-center px-6 py-14 relative overflow-hidden" style="background: linear-gradient(135deg, #FFE3EC, #FFC2D4);">
+        <div class="mascot mx-auto mb-5" style="width:60px;height:60px;font-size:30px;">🍑</div>
+        <h2 class="display text-3xl md:text-5xl text-[var(--ink)]">今天，和 MOCHI 聊聊吧</h2>
+        <p class="text-[var(--ink)] opacity-80 mt-4 max-w-md mx-auto">不需要预约，不需要勇气。打开就是朋友，想说什么都可以。</p>
+        <a href="#download" class="btn-pill btn-pink mt-7">免费开始聊聊 <i class="fa-solid fa-arrow-right text-sm"></i></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-[var(--ink)] text-pink-100 pt-14 pb-8">
+    <div class="max-w-[1100px] mx-auto px-6 grid md:grid-cols-4 gap-10">
+      <div class="md:col-span-2">
+        <p class="display text-2xl text-white">🍑 MOCHI</p>
+        <p class="text-pink-200/70 mt-3 max-w-sm leading-relaxed">永远在线的 AI 朋友，温暖、安全、不评判。陪你度过每一个想要被听见的时刻。</p>
+        <div class="flex gap-3 mt-5">
+          <a href="#" class="w-9 h-9 rounded-full bg-white/10 hover:bg-[var(--pink)] flex items-center justify-center transition"><i class="fa-brands fa-weibo"></i></a>
+          <a href="#" class="w-9 h-9 rounded-full bg-white/10 hover:bg-[var(--pink)] flex items-center justify-center transition"><i class="fa-brands fa-twitter"></i></a>
+          <a href="#" class="w-9 h-9 rounded-full bg-white/10 hover:bg-[var(--pink)] flex items-center justify-center transition"><i class="fa-brands fa-instagram"></i></a>
+        </div>
+      </div>
+      <div>
+        <p class="font-extrabold text-white mb-3">产品</p>
+        <ul class="space-y-2 text-sm text-pink-200/80">
+          <li><a href="#features" class="hover:text-white transition">功能</a></li>
+          <li><a href="#stories" class="hover:text-white transition">使用场景</a></li>
+          <li><a href="#download" class="hover:text-white transition">下载</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="font-extrabold text-white mb-3">关怀</p>
+        <ul class="space-y-2 text-sm text-pink-200/80">
+          <li><a href="#" class="hover:text-white transition">隐私加密</a></li>
+          <li><a href="#" class="hover:text-white transition">心理援助热线</a></li>
+          <li><a href="#" class="hover:text-white transition">联系我们</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="max-w-[1100px] mx-auto px-6 mt-10 pt-6 border-t border-white/10 flex flex-col md:flex-row gap-3 justify-between text-xs text-pink-200/60">
+      <p>© 2026 MOCHI · 虚构产品，仅作设计演示</p>
+      <p>用心陪伴每一个被忽略的瞬间 ♥</p>
+    </div>
+  </footer>
+
+</body>
+</html>

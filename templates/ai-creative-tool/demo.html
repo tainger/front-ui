@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRISMA · AI图像生成 Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root { --violet:#8B5CF6; --pink:#EC4899; --orange:#F97316; --bg:#0F0F1A; --panel:#1A1A2E; --text:#F8FAFC; --muted:#94A3B8; }
+    * { box-sizing:border-box; } html { scroll-behavior:smooth; }
+    body { margin:0; font-family:'Inter',-apple-system,system-ui,sans-serif; background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+    h1,h2,h3,.display { font-family:'Space Grotesk',sans-serif; }
+    .mesh-bg { background: radial-gradient(at 20% 20%, rgba(139,92,246,.35), transparent 50%), radial-gradient(at 80% 30%, rgba(236,72,153,.30), transparent 50%), radial-gradient(at 50% 80%, rgba(249,115,22,.25), transparent 50%), var(--bg); }
+    .gradient-text { background:linear-gradient(90deg,var(--violet),var(--pink),var(--orange)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+    /* 渐变流动动画 */
+    .gradient-flow { background:linear-gradient(90deg,var(--violet),var(--pink),var(--orange),var(--pink),var(--violet)); background-size:200% auto; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:flow 7s linear infinite; }
+    @keyframes flow { to { background-position:200% center; } }
+    .nav-glass { background:rgba(15,15,26,0.72); backdrop-filter:blur(14px); border-bottom:1px solid rgba(139,92,246,0.16); }
+    .btn-grad { background:linear-gradient(90deg,var(--violet),var(--pink),var(--orange)); background-size:200% auto; transition:all .3s; }
+    .btn-grad:hover { background-position:right center; box-shadow:0 10px 30px rgba(236,72,153,0.4); transform:translateY(-1px); }
+    .btn-ghost { border:1px solid rgba(255,255,255,0.18); transition:all .3s; }
+    .btn-ghost:hover { border-color:var(--violet); box-shadow:0 0 24px rgba(139,92,246,0.3); }
+    /* 作品卡 hover 光晕 */
+    .work-card { position:relative; border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,0.06); transition:all .4s; }
+    .work-card:hover { transform:translateY(-6px) scale(1.02); box-shadow:0 24px 50px rgba(139,92,246,0.4), 0 0 0 1px rgba(236,72,153,0.45); }
+    .work-card .overlay { position:absolute; inset:0; background:linear-gradient(180deg,transparent 30%,rgba(15,15,26,0.95) 100%); opacity:0; transition:opacity .3s; display:flex; flex-direction:column; justify-content:flex-end; padding:16px; }
+    .work-card:hover .overlay { opacity:1; }
+    /* 能力卡 渐变描边 */
+    .cap-card { position:relative; border-radius:16px; background:var(--panel); border:1px solid transparent; transition:transform .3s; }
+    .cap-card::before { content:''; position:absolute; inset:0; border-radius:16px; padding:1px; background:linear-gradient(135deg,var(--violet),var(--pink),var(--orange)); -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; opacity:.45; transition:opacity .3s; }
+    .cap-card:hover { transform:translateY(-4px); }
+    .cap-card:hover::before { opacity:1; }
+    /* prompt 输入框 */
+    .prompt-input { background:rgba(255,255,255,0.04); border:1px solid rgba(139,92,246,0.35); border-radius:12px; }
+    .gen-cell { border-radius:8px; overflow:hidden; border:1px solid rgba(255,255,255,0.06); transition:all .3s; }
+    .gen-cell:hover { border-color:var(--pink); }
+    .step-arrow { background:linear-gradient(90deg,var(--violet),var(--pink),var(--orange)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+    .price-hl { background:linear-gradient(135deg,rgba(139,92,246,0.18),rgba(236,72,153,0.12)); border:1px solid rgba(236,72,153,0.4); box-shadow:0 24px 60px rgba(139,92,246,0.3); }
+    .tag-chip { background:rgba(139,92,246,0.1); border:1px solid rgba(139,92,246,0.3); border-radius:999px; transition:all .25s; }
+    .tag-chip:hover { border-color:var(--pink); color:#fff; box-shadow:0 0 16px rgba(236,72,153,0.35); }
+    .creator-av { border:2px solid var(--bg); box-shadow:0 0 0 1px rgba(139,92,246,0.4); }
+  </style>
+</head>
+<body>
+
+<!-- ===== 1. Nav ===== -->
+<header class="nav-glass sticky top-0 z-50">
+  <nav class="max-w-[1320px] mx-auto px-8 py-4 flex items-center justify-between">
+    <a href="#" class="display text-xl font-bold flex items-center gap-2">
+      <span class="gradient-text">✦</span><span class="gradient-text">PRISMA</span>
+    </a>
+    <div class="hidden md:flex items-center gap-8 text-sm" style="color:var(--muted)">
+      <a href="#gallery" class="hover:text-white transition">探索</a>
+      <a href="#features" class="hover:text-white transition">生成</a>
+      <a href="#pricing" class="hover:text-white transition">定价</a>
+      <a href="#community" class="hover:text-white transition">社区</a>
+    </div>
+    <a href="#pricing" class="btn-grad text-white text-sm font-medium px-5 py-2.5 rounded-full">开始创作</a>
+  </nav>
+</header>
+
+<main>
+<!-- ===== 2. Hero ===== -->
+<section class="mesh-bg relative overflow-hidden">
+  <div class="max-w-[1320px] mx-auto px-8 py-20 md:py-28 grid lg:grid-cols-2 gap-12 items-center">
+    <div>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full mb-6" style="background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.3)">
+        <span class="w-1.5 h-1.5 rounded-full" style="background:var(--pink)"></span>
+        <span class="text-xs tracking-wider" style="color:#c4b5fd">AI · 文生图 · v3.2 已上线</span>
+      </div>
+      <h1 class="display font-bold text-5xl md:text-6xl lg:text-7xl leading-[1.05] mb-6">
+        把想象，<br/><span class="gradient-flow">变成画面。</span>
+      </h1>
+      <p class="text-lg leading-relaxed mb-10 max-w-xl" style="color:var(--muted)">
+        PRISMA 是面向创作者的 AI 图像生成工具。一句 prompt，秒级生成高质量画面——文生图、风格迁移、局部重绘，一切尽在指尖。
+      </p>
+      <div class="flex flex-wrap gap-4">
+        <a href="#pricing" class="btn-grad text-white font-medium px-7 py-3.5 rounded-full inline-flex items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> 免费开始
+        </a>
+        <a href="#gallery" class="btn-ghost text-white font-medium px-7 py-3.5 rounded-full inline-flex items-center gap-2">
+          <i class="fa-regular fa-images"></i> 看作品
+        </a>
+      </div>
+      <div class="flex items-center gap-6 mt-10 text-sm" style="color:var(--muted)">
+        <div class="flex items-center gap-2"><i class="fa-solid fa-bolt" style="color:var(--orange)"></i> 平均 2.4s 出图</div>
+        <div class="flex items-center gap-2"><i class="fa-solid fa-shield-halved" style="color:var(--violet)"></i> 商用授权</div>
+      </div>
+    </div>
+
+    <!-- prompt → image 生成对比卡 -->
+    <div class="relative">
+      <div class="absolute -inset-4 rounded-3xl opacity-30 blur-2xl" style="background:linear-gradient(135deg,var(--violet),var(--pink),var(--orange))"></div>
+      <div class="relative rounded-2xl p-5" style="background:var(--panel);border:1px solid rgba(255,255,255,0.08);box-shadow:0 30px 80px rgba(0,0,0,0.5)">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2 text-xs" style="color:var(--muted)">
+            <i class="fa-solid fa-terminal" style="color:var(--violet)"></i> Prompt
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded-full" style="background:rgba(16,185,129,0.12);color:#34d399">已生成</span>
+        </div>
+        <div class="prompt-input p-4 mb-4 font-mono text-sm leading-relaxed" style="color:#e2e8f0">
+          <span style="color:var(--pink)">prompt:</span> a cyberpunk fox, neon rain, tokyo alley, cinematic, 8k
+          <span class="inline-block w-2 h-4 align-middle ml-0.5" style="background:var(--pink);animation:flow 1s steps(2) infinite"></span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="gen-cell aspect-square"><img src="https://picsum.photos/seed/prisma-gen1/400/400" class="w-full h-full object-cover" alt="生成结果"/></div>
+          <div class="gen-cell aspect-square"><img src="https://picsum.photos/seed/prisma-gen2/400/400" class="w-full h-full object-cover" alt="生成结果"/></div>
+          <div class="gen-cell aspect-square"><img src="https://picsum.photos/seed/prisma-gen3/400/400" class="w-full h-full object-cover" alt="生成结果"/></div>
+          <div class="gen-cell aspect-square"><img src="https://picsum.photos/seed/prisma-gen4/400/400" class="w-full h-full object-cover" alt="生成结果"/></div>
+        </div>
+        <div class="flex items-center justify-between mt-4 pt-4 border-t" style="border-color:rgba(255,255,255,0.06)">
+          <div class="text-xs" style="color:var(--muted)">Model · Prism-Flux v3 · 1024×1024</div>
+          <button class="btn-grad text-white text-xs font-medium px-4 py-2 rounded-full"><i class="fa-solid fa-arrow-rotate-right mr-1"></i>重新生成</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 3. 作品画廊 ===== -->
+<section id="gallery" class="py-24">
+  <div class="max-w-[1320px] mx-auto px-8">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-12">
+      <div>
+        <div class="text-xs tracking-[0.2em] mb-3" style="color:var(--orange)">COMMUNITY GALLERY</div>
+        <h2 class="display text-4xl md:text-5xl font-bold">社区精选</h2>
+      </div>
+      <a href="#" class="text-sm inline-flex items-center gap-2" style="color:var(--muted)">浏览全部 <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    <!-- masonry via columns -->
+    <div class="columns-2 md:columns-3 lg:columns-4 gap-5 [&>*]:mb-5">
+      <figure class="work-card break-inside-avoid">
+        <img src="https://picsum.photos/seed/prisma-art1/500/620" class="w-full block" alt="作品"/>
+        <figcaption class="overlay">
+          <div class="font-mono text-xs mb-2" style="color:#c4b5fd">a lone astronaut floating in a nebula</div>
+          <div class="flex items-center gap-2"><img src="https://picsum.photos/seed/u1/40/40" class="w-6 h-6 rounded-full creator-av" alt=""/><span class="text-xs" style="color:var(--muted)">@nova.draws</span></div>
+        </figcaption>
+      </figure>
+      <figure class="work-card break-inside-avoid">
+        <img src="https://picsum.photos/seed/prisma-art2/500/440" class="w-full block" alt="作品"/>
+        <figcaption class="overlay">
+          <div class="font-mono text-xs mb-2" style="color:#c4b5fd">golden hour desert, retro film grain</div>
+          <div class="flex items-center gap-2"><img src="https://picsum.photos/seed/u2/40/40" class="w-6 h-6 rounded-full creator-av" alt=""/><span class="text-xs" style="color:var(--muted)">@sand.studio</span></div>
+        </figcaption>
+      </figure>
+      <figure class="work-card break-inside-avoid">
+        <img src="https://picsum.photos/seed/prisma-art3/500/700" class="w-full block" alt="作品"/>
+        <figcaption class="overlay">
+          <div class="font-mono text-xs mb-2" style="color:#c4b5fd">bio-luminescent jellyfish, deep ocean</div>
+          <div class="flex items-center gap-2"><img src="https://picsum.photos/seed/u3/40/40" class="w-6 h-6 rounded-full creator-av" alt=""/><span class="text-xs" style="color:var(--muted)">@deep.frame</span></div>
+        </figcaption>
+      </figure>
+      <figure class="work-card break-inside-avoid">
+        <img src="https://picsum.photos/seed/prisma-art4/500/500" class="w-full block" alt="作品"/>
+        <figcaption class="overlay">
+          <div class="font-mono text-xs mb-2" style="color:#c4b5fd">isometric tiny city, pastel palette</div>
+          <div class="flex items-center gap-2"><img src="https://picsum.photos/seed/u4/40/40" class="w-6 h-6 rounded-full creator-av" alt=""/><span class="text-xs" style="color:var(--muted)">@iso.maker</span></div>
+        </figcaption>
+      </figure>
+      <figure class="work-card break-inside-avoid">
+        <img src="https://picsum.photos/seed/prisma-art5/500/560" class="w-full block" alt="作品"/>
+        <figcaption class="overlay">
+          <div class="font-mono text-xs mb-2" style="color:#c4b5fd">samurai cat, ink wash, dynamic pose</div>
+          <div class="flex items-center gap-2"><img src="https://picsum.photos/seed/u5/40/40" class="w-6 h-6 rounded-full creator-av" alt=""/><span class="text-xs" style="color:var(--muted)">@ink.paw</span></div>
+        </figcaption>
+      </figure>
+      <figure class="work-card break-inside-avoid">
+        <img src="https://picsum.photos/seed/prisma-art6/500/680" class="w-full block" alt="作品"/>
+        <figcaption class="overlay">
+          <div class="font-mono text-xs mb-2" style="color:#c4b5fd">floating islands, watercolor dream</div>
+          <div class="flex items-center gap-2"><img src="https://picsum.photos/seed/u6/40/40" class="w-6 h-6 rounded-full creator-av" alt=""/><span class="text-xs" style="color:var(--muted)">@cloud.walk</span></div>
+        </figcaption>
+      </figure>
+      <figure class="work-card break-inside-avoid">
+        <img src="https://picsum.photos/seed/prisma-art7/500/460" class="w-full block" alt="作品"/>
+        <figcaption class="overlay">
+          <div class="font-mono text-xs mb-2" style="color:#c4b5fd">neon ramen bar, rain reflections</div>
+          <div class="flex items-center gap-2"><img src="https://picsum.photos/seed/u7/40/40" class="w-6 h-6 rounded-full creator-av" alt=""/><span class="text-xs" style="color:var(--muted)">@night.bowl</span></div>
+        </figcaption>
+      </figure>
+      <figure class="work-card break-inside-avoid">
+        <img src="https://picsum.photos/seed/prisma-art8/500/540" class="w-full block" alt="作品"/>
+        <figcaption class="overlay">
+          <div class="font-mono text-xs mb-2" style="color:#c4b5fd">crystal dragon, iridescent scales</div>
+          <div class="flex items-center gap-2"><img src="https://picsum.photos/seed/u8/40/40" class="w-6 h-6 rounded-full creator-av" alt=""/><span class="text-xs" style="color:var(--muted)">@scale.art</span></div>
+        </figcaption>
+      </figure>
+      <figure class="work-card break-inside-avoid">
+        <img src="https://picsum.photos/seed/prisma-art9/500/640" class="w-full block" alt="作品"/>
+        <figcaption class="overlay">
+          <div class="font-mono text-xs mb-2" style="color:#c4b5fd">botanical greenhouse, golden light</div>
+          <div class="flex items-center gap-2"><img src="https://picsum.photos/seed/u9/40/40" class="w-6 h-6 rounded-full creator-av" alt=""/><span class="text-xs" style="color:var(--muted)">@green.lens</span></div>
+        </figcaption>
+      </figure>
+      <figure class="work-card break-inside-avoid">
+        <img src="https://picsum.photos/seed/prisma-art10/500/480" class="w-full block" alt="作品"/>
+        <figcaption class="overlay">
+          <div class="font-mono text-xs mb-2" style="color:#c4b5fd">retro arcade interior, 80s synthwave</div>
+          <div class="flex items-center gap-2"><img src="https://picsum.photos/seed/u10/40/40" class="w-6 h-6 rounded-full creator-av" alt=""/><span class="text-xs" style="color:var(--muted)">@pixel.reign</span></div>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 4. 能力 ===== -->
+<section id="features" class="py-24" style="background:var(--panel)">
+  <div class="max-w-[1320px] mx-auto px-8">
+    <div class="text-center mb-14">
+      <div class="text-xs tracking-[0.2em] mb-3" style="color:var(--orange)">CAPABILITIES</div>
+      <h2 class="display text-4xl md:text-5xl font-bold">一个工具，<span class="gradient-text">四种创造</span></h2>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="cap-card p-7">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5" style="background:rgba(139,92,246,0.15)"><i class="fa-solid fa-pen-nib text-xl" style="color:var(--violet)"></i></div>
+        <h3 class="display text-lg font-semibold mb-2">文生图</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">自然语言描述即可生成画面，支持中英双语 prompt，长描述也能精准还原。</p>
+      </div>
+      <div class="cap-card p-7">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5" style="background:rgba(236,72,153,0.15)"><i class="fa-solid fa-shuffle text-xl" style="color:var(--pink)"></i></div>
+        <h3 class="display text-lg font-semibold mb-2">风格迁移</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">上传一张图，套用油画、动漫、水彩等 200+ 风格，秒级重绘。</p>
+      </div>
+      <div class="cap-card p-7">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5" style="background:rgba(249,115,22,0.15)"><i class="fa-solid fa-paintbrush text-xl" style="color:var(--orange)"></i></div>
+        <h3 class="display text-lg font-semibold mb-2">局部重绘</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">框选画面任意区域，用 prompt 重新生成，精准修图不破坏整体。</p>
+      </div>
+      <div class="cap-card p-7">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5" style="background:rgba(139,92,246,0.15)"><i class="fa-solid fa-cubes text-xl" style="color:var(--violet)"></i></div>
+        <h3 class="display text-lg font-semibold mb-2">模型自选</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">Flux / SDXL / 自训练 LoRA 自由切换，不同模型匹配不同创作意图。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 5. 工作流 ===== -->
+<section class="py-24">
+  <div class="max-w-[1320px] mx-auto px-8">
+    <div class="text-center mb-14">
+      <div class="text-xs tracking-[0.2em] mb-3" style="color:var(--orange)">WORKFLOW</div>
+      <h2 class="display text-4xl md:text-5xl font-bold">三步出图</h2>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6 relative">
+      <div class="cap-card p-8 text-center">
+        <div class="display text-5xl font-bold mb-4 step-arrow">01</div>
+        <h3 class="display text-xl font-semibold mb-2">输入 Prompt</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">用一句话描述你想要的画面，越具体越精准。</p>
+      </div>
+      <div class="cap-card p-8 text-center relative">
+        <div class="display text-5xl font-bold mb-4 step-arrow">02</div>
+        <h3 class="display text-xl font-semibold mb-2">选风格 / 模型</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">挑模型与风格预设，设定比例与采样参数。</p>
+        <i class="fa-solid fa-arrow-right hidden md:block absolute top-1/2 -left-3 -translate-y-1/2 text-2xl step-arrow"></i>
+      </div>
+      <div class="cap-card p-8 text-center relative">
+        <div class="display text-5xl font-bold mb-4 step-arrow">03</div>
+        <h3 class="display text-xl font-semibold mb-2">生成并分享</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">秒级出图，一键发布到社区，收获点赞与关注。</p>
+        <i class="fa-solid fa-arrow-right hidden md:block absolute top-1/2 -left-3 -translate-y-1/2 text-2xl step-arrow"></i>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 6. 社区 ===== -->
+<section id="community" class="py-24 mesh-bg">
+  <div class="max-w-[1320px] mx-auto px-8">
+    <div class="grid lg:grid-cols-2 gap-14 items-center">
+      <div>
+        <div class="text-xs tracking-[0.2em] mb-3" style="color:var(--orange)">COMMUNITY</div>
+        <h2 class="display text-4xl md:text-5xl font-bold mb-6">加入 <span class="gradient-text">50 万</span> 创作者</h2>
+        <p class="text-lg leading-relaxed mb-8" style="color:var(--muted)">每天有数百万张作品在 PRISMA 诞生。学习热门 prompt，关注你喜爱的画师，把灵感变成你下一张图。</p>
+        <div class="flex items-end gap-3 mb-8">
+          <div class="display text-5xl font-bold gradient-flow">500K+</div>
+          <div class="text-sm pb-2" style="color:var(--muted)">活跃创作者</div>
+        </div>
+        <div class="flex -space-x-3">
+          <img src="https://picsum.photos/seed/c1/64/64" class="w-11 h-11 rounded-full creator-av object-cover" alt=""/>
+          <img src="https://picsum.photos/seed/c2/64/64" class="w-11 h-11 rounded-full creator-av object-cover" alt=""/>
+          <img src="https://picsum.photos/seed/c3/64/64" class="w-11 h-11 rounded-full creator-av object-cover" alt=""/>
+          <img src="https://picsum.photos/seed/c4/64/64" class="w-11 h-11 rounded-full creator-av object-cover" alt=""/>
+          <img src="https://picsum.photos/seed/c5/64/64" class="w-11 h-11 rounded-full creator-av object-cover" alt=""/>
+          <div class="w-11 h-11 rounded-full creator-av flex items-center justify-center text-xs" style="background:var(--panel);color:var(--muted)">+99</div>
+        </div>
+      </div>
+      <div>
+        <div class="text-sm mb-4" style="color:var(--muted)">热门 Prompt</div>
+        <div class="flex flex-wrap gap-3">
+          <a href="#" class="tag-chip px-4 py-2 text-sm rounded-full" style="color:#c4b5fd">cinematic portrait</a>
+          <a href="#" class="tag-chip px-4 py-2 text-sm rounded-full" style="color:#c4b5fd">anime key visual</a>
+          <a href="#" class="tag-chip px-4 py-2 text-sm rounded-full" style="color:#c4b5fd">watercolor landscape</a>
+          <a href="#" class="tag-chip px-4 py-2 text-sm rounded-full" style="color:#c4b5fd">neon cyberpunk</a>
+          <a href="#" class="tag-chip px-4 py-2 text-sm rounded-full" style="color:#c4b5fd">isometric room</a>
+          <a href="#" class="tag-chip px-4 py-2 text-sm rounded-full" style="color:#c4b5fd">studio ghibli style</a>
+          <a href="#" class="tag-chip px-4 py-2 text-sm rounded-full" style="color:#c4b5fd">product mockup</a>
+          <a href="#" class="tag-chip px-4 py-2 text-sm rounded-full" style="color:#c4b5fd">low poly character</a>
+          <a href="#" class="tag-chip px-4 py-2 text-sm rounded-full" style="color:#c4b5fd">vaporwave sunset</a>
+          <a href="#" class="tag-chip px-4 py-2 text-sm rounded-full" style="color:#c4b5fd">macro nature</a>
+          <a href="#" class="tag-chip px-4 py-2 text-sm rounded-full" style="color:#c4b5fd">3d render octane</a>
+          <a href="#" class="tag-chip px-4 py-2 text-sm rounded-full" style="color:#c4b5fd">ink wash painting</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 7. 订阅 + CTA + Footer ===== -->
+<section id="pricing" class="py-24">
+  <div class="max-w-[1320px] mx-auto px-8">
+    <div class="text-center mb-14">
+      <div class="text-xs tracking-[0.2em] mb-3" style="color:var(--orange)">PRICING</div>
+      <h2 class="display text-4xl md:text-5xl font-bold">选择你的创作档位</h2>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto items-stretch">
+      <div class="cap-card p-8 flex flex-col">
+        <h3 class="display text-xl font-semibold mb-1">Free</h3>
+        <div class="text-sm mb-5" style="color:var(--muted)">尝鲜入门</div>
+        <div class="display text-4xl font-bold mb-6">¥0<span class="text-base font-normal" style="color:var(--muted)">/月</span></div>
+        <ul class="text-sm space-y-3 mb-8 flex-1" style="color:var(--muted)">
+          <li><i class="fa-solid fa-check mr-2" style="color:var(--violet)"></i>每日 30 次生成</li>
+          <li><i class="fa-solid fa-check mr-2" style="color:var(--violet)"></i>基础模型</li>
+          <li><i class="fa-solid fa-check mr-2" style="color:var(--violet)"></i>720p 标清出图</li>
+          <li><i class="fa-solid fa-check mr-2" style="color:var(--violet)"></i>社区浏览</li>
+        </ul>
+        <a href="#" class="btn-ghost text-center text-white font-medium px-6 py-3 rounded-full">免费开始</a>
+      </div>
+      <div class="price-hl rounded-2xl p-8 flex flex-col relative">
+        <div class="absolute -top-3 left-1/2 -translate-x-1/2 btn-grad text-white text-xs font-medium px-4 py-1 rounded-full">最受欢迎</div>
+        <h3 class="display text-xl font-semibold mb-1 gradient-text">Pro</h3>
+        <div class="text-sm mb-5" style="color:var(--muted)">创作者首选</div>
+        <div class="display text-4xl font-bold mb-6">¥49<span class="text-base font-normal" style="color:var(--muted)">/月</span></div>
+        <ul class="text-sm space-y-3 mb-8 flex-1" style="color:#cbd5e1">
+          <li><i class="fa-solid fa-check mr-2" style="color:var(--pink)"></i>无限次生成</li>
+          <li><i class="fa-solid fa-check mr-2" style="color:var(--pink)"></i>全部模型 + LoRA</li>
+          <li><i class="fa-solid fa-check mr-2" style="color:var(--pink)"></i>4K 高清 + 商用授权</li>
+          <li><i class="fa-solid fa-check mr-2" style="color:var(--pink)"></i>局部重绘 / 风格迁移</li>
+          <li><i class="fa-solid fa-check mr-2" style="color:var(--pink)"></i>优先排队</li>
+        </ul>
+        <a href="#" class="btn-grad text-center text-white font-medium px-6 py-3 rounded-full">升级 Pro</a>
+      </div>
+      <div class="cap-card p-8 flex flex-col">
+        <h3 class="display text-xl font-semibold mb-1">Studio</h3>
+        <div class="text-sm mb-5" style="color:var(--muted)">团队 / 商业</div>
+        <div class="display text-4xl font-bold mb-6">¥199<span class="text-base font-normal" style="color:var(--muted)">/月</span></div>
+        <ul class="text-sm space-y-3 mb-8 flex-1" style="color:var(--muted)">
+          <li><i class="fa-solid fa-check mr-2" style="color:var(--orange)"></i>5 席位协作</li>
+          <li><i class="fa-solid fa-check mr-2" style="color:var(--orange)"></i>自定义模型训练</li>
+          <li><i class="fa-solid fa-check mr-2" style="color:var(--orange)"></i>API 接入</li>
+          <li><i class="fa-solid fa-check mr-2" style="color:var(--orange)"></i>专属客服</li>
+        </ul>
+        <a href="#" class="btn-ghost text-center text-white font-medium px-6 py-3 rounded-full">联系销售</a>
+      </div>
+    </div>
+
+    <!-- 渐变 CTA Banner -->
+    <div class="relative mt-20 rounded-3xl overflow-hidden">
+      <div class="absolute inset-0" style="background:linear-gradient(120deg,var(--violet),var(--pink),var(--orange));background-size:200% auto;animation:flow 8s linear infinite"></div>
+      <div class="relative px-8 py-16 md:py-20 text-center">
+        <h2 class="display text-4xl md:text-5xl font-bold mb-4 text-white">今天，创作第一张</h2>
+        <p class="text-lg mb-8 text-white/90">免费开始，无需信用卡。你的下一张代表作，只需要一句话。</p>
+        <a href="#" class="inline-flex items-center gap-2 bg-[#0F0F1A] text-white font-medium px-8 py-3.5 rounded-full hover:scale-105 transition">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> 立即生成
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ===== Footer ===== -->
+<footer class="border-t pt-16 pb-8" style="border-color:rgba(255,255,255,0.08)">
+  <div class="max-w-[1320px] mx-auto px-8">
+    <div class="grid md:grid-cols-5 gap-10 mb-12">
+      <div class="md:col-span-2">
+        <a href="#" class="display text-xl font-bold flex items-center gap-2 mb-4">
+          <span class="gradient-text">✦</span><span class="gradient-text">PRISMA</span>
+        </a>
+        <p class="text-sm leading-relaxed max-w-xs mb-5" style="color:var(--muted)">面向 C 端创作者的 AI 图像生成工具。把想象，变成画面。</p>
+        <div class="flex gap-4" style="color:var(--muted)">
+          <a href="#" class="hover:text-white transition"><i class="fa-brands fa-x-twitter"></i></a>
+          <a href="#" class="hover:text-white transition"><i class="fa-brands fa-discord"></i></a>
+          <a href="#" class="hover:text-white transition"><i class="fa-brands fa-instagram"></i></a>
+          <a href="#" class="hover:text-white transition"><i class="fa-brands fa-github"></i></a>
+        </div>
+      </div>
+      <div>
+        <div class="text-sm font-semibold mb-4">产品</div>
+        <ul class="text-sm space-y-3" style="color:var(--muted)">
+          <li><a href="#features" class="hover:text-white transition">文生图</a></li>
+          <li><a href="#features" class="hover:text-white transition">风格迁移</a></li>
+          <li><a href="#features" class="hover:text-white transition">局部重绘</a></li>
+          <li><a href="#pricing" class="hover:text-white transition">定价</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="text-sm font-semibold mb-4">社区</div>
+        <ul class="text-sm space-y-3" style="color:var(--muted)">
+          <li><a href="#gallery" class="hover:text-white transition">作品画廊</a></li>
+          <li><a href="#community" class="hover:text-white transition">热门 Prompt</a></li>
+          <li><a href="#" class="hover:text-white transition">创作者</a></li>
+          <li><a href="#" class="hover:text-white transition">活动</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="text-sm font-semibold mb-4">公司</div>
+        <ul class="text-sm space-y-3" style="color:var(--muted)">
+          <li><a href="#" class="hover:text-white transition">关于我们</a></li>
+          <li><a href="#" class="hover:text-white transition">博客</a></li>
+          <li><a href="#" class="hover:text-white transition">隐私政策</a></li>
+          <li><a href="#" class="hover:text-white transition">服务条款</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="pt-8 border-t flex flex-col md:flex-row items-center justify-between gap-3 text-sm" style="border-color:rgba(255,255,255,0.08);color:var(--muted)">
+      <div>© 2026 PRISMA · 虚构产品 Demo</div>
+      <div>用 ❤️ 与 AI 为创作者而造</div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "id": "ai-coding-agent",
+  "name": "AI编程智能体风格",
+  "category": "AI·开发",
+  "tags": ["IDE美学", "代码diff高亮", "语法配色", "等宽字体"],
+  "complexity": "高级",
+  "colorPalette": ["#0D1117", "#1F6FEB", "#3FB950", "#F85149"],
+  "description": "深色 IDE 美学 + AI diff 高亮（绿增红删）+ 语法配色的 AI 编程智能体风格，适合 AI 代码助手、开发工具、DevOps 自动化产品落地页。",
+  "demoUrl": "/templates/ai-coding-agent/demo.html",
+  "screenshot": "https://picsum.photos/seed/codex-dev/600/360",
+  "version": "1.0.0",
+  "updated": "2026-08-26"
+}

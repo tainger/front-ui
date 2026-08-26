@@ -1,0 +1,13 @@
+{
+  "id": "ai-companion",
+  "name": "AI陪伴助手风格",
+  "category": "AI·陪伴",
+  "tags": ["暖粉色", "对话气泡", "大圆角", "萌系吉祥物"],
+  "complexity": "中级",
+  "colorPalette": ["#FF8FAB", "#FFC2D4", "#FFF4F8", "#6B4F5B"],
+  "description": "暖粉奶油色 + 对话气泡 + 大圆角 + 萌系吉祥物的 AI 陪伴助手风格，主打温暖亲切与情感连接，适合 ToC AI 聊天、情感陪伴、心理健康类产品。",
+  "demoUrl": "/templates/ai-companion/demo.html",
+  "screenshot": "https://picsum.photos/seed/mochi-companion/600/360",
+  "version": "1.0.0",
+  "updated": "2026-08-26"
+}
